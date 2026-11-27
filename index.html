@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Code Agency — Smart & Interactive Web Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #070b17;
+      --bg-secondary: #0d1428;
+      --bg-card: rgba(16, 24, 48, 0.82);
+      --bg-card-solid: #111b36;
+      --text-primary: #f4f7ff;
+      --text-secondary: #b4c0dc;
+      --text-muted: #7f8cae;
+      --border-color: rgba(148, 168, 218, 0.16);
+      --accent-navy: #0a1156;
+      --accent-orange: #f26522;
+      --accent-cyan: #06b6d4;
+      --accent-violet: #6366f1;
+      --gradient-brand: linear-gradient(135deg, #f26522 0%, #ff884d 55%, #06b6d4 100%);
+      --shadow-soft: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --shadow-glow: 0 10px 28px rgba(242, 101, 34, 0.25);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f6f8fc;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card-solid: #ffffff;
+      --text-primary: #0a1156;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: rgba(10, 17, 86, 0.12);
+      --shadow-soft: 0 10px 28px rgba(10, 17, 86, 0.08);
+      --shadow-glow: 0 10px 24px rgba(242, 101, 34, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    body[data-lang="en"] {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--gradient-brand);
+      z-index: 1200;
+      transition: width 0.1s linear;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 11, 23, 0.78);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    [data-theme="light"] .navbar {
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 66px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(10, 17, 86, 0.22);
+      border: 1px solid rgba(10, 17, 86, 0.1);
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+
+    .brand-logo:hover .logo-badge {
+      transform: scale(1.05) rotate(-2deg);
+    }
+
+    .logo-wordmark {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .logo-wordmark span {
+      color: var(--accent-orange);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-orange);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-orange);
+      transform: translateY(-1px);
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px 18px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+    }
+
+    .mobile-drawer a:hover {
+      color: var(--accent-orange);
+    }
+
+    @media (min-width: 860px) {
+      .nav-links {
+        display: flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Compact Hero Banner */
+    .hero-section {
+      padding: 16px 0 28px;
+    }
+
+    .hero-shell {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (min-width: 820px) {
+      .hero-shell {
+        padding: 28px 32px;
+      }
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 28px;
+      }
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(242, 101, 34, 0.14);
+      color: var(--accent-orange);
+      border: 1px solid rgba(242, 101, 34, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.45rem, 4.5vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-title .highlight {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      max-width: 560px;
+    }
+
+    .hero-cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 430px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--gradient-brand);
+      color: #ffffff;
+      box-shadow: var(--shadow-glow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--bg-card-solid);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      transition: transform var(--transition), border-color var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+
+    .hero-3d-card {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease, border-color var(--transition);
+    }
+
+    .hero-3d-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dots span:nth-child(1) { background: #ef4444; }
+    .dots span:nth-child(2) { background: #f59e0b; }
+    .dots span:nth-child(3) { background: #22c55e; }
+
+    .hero-preview-box {
+      background: linear-gradient(135deg, rgba(10, 17, 86, 0.35), rgba(242, 101, 34, 0.16));
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .hero-preview-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hero-preview-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hero-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slide-dot {
+      width: 10px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.45;
+      transition: var(--transition);
+    }
+
+    .slide-dot.active {
+      width: 24px;
+      opacity: 1;
+      background: var(--accent-orange);
+    }
+
+    .slide-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .arrow-btn:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    /* Sections */
+    section.content-section {
+      padding: 34px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-orange);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 3.6vw, 2rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .services-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(242, 101, 34, 0.45);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: rgba(242, 101, 34, 0.14);
+      color: var(--accent-orange);
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-orange);
+    }
+
+    /* Demos Section */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent-orange);
+      color: #ffffff;
+      border-color: var(--accent-orange);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .demo-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .demo-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .demo-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    .demo-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Cost Calculator (50% Reduced Pricing) */
+    .calc-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 860px) {
+      .calc-box {
+        padding: 26px;
+      }
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .calc-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+      }
+    }
+
+    .calc-group {
+      margin-bottom: 16px;
+    }
+
+    .calc-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .option-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .option-pills.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .opt-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .opt-btn.active {
+      border-color: var(--accent-orange);
+      background: rgba(242, 101, 34, 0.14);
+      color: var(--accent-orange);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-orange);
+    }
+
+    .addon-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .addon-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .addon-item input {
+      accent-color: var(--accent-orange);
+      width: 16px;
+      height: 16px;
+    }
+
+    .summary-panel {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .price-display {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent-orange);
+      line-height: 1.15;
+    }
+
+    .summary-meta {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Workflow Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .steps-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--gradient-brand);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 24px;
+      padding: 28px 0 36px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+    }
+
+    /* Floating WhatsApp & AI Buttons */
+    .floating-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .float-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      color: #ffffff;
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .float-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .float-wa {
+      background: #22c55e;
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.35);
+    }
+
+    .float-ai {
+      background: var(--gradient-brand);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+    }
+
+    /* AI Chat Drawer */
+    .ai-drawer {
+      position: fixed;
+      right: 14px;
+      bottom: 132px;
+      width: min(360px, calc(100vw - 28px));
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      z-index: 1050;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-drawer.open {
+      display: flex;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--gradient-brand);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .ai-messages {
+      padding: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .ai-msg {
+      padding: 9px 11px;
+      border-radius: 12px;
+      max-width: 88%;
+      line-height: 1.45;
+    }
+
+    .ai-msg.bot {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      align-self: flex-start;
+    }
+
+    .ai-msg.user {
+      background: rgba(242, 101, 34, 0.16);
+      border: 1px solid rgba(242, 101, 34, 0.35);
+      align-self: flex-end;
+    }
+
+    .ai-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 12px 8px;
+    }
+
+    .ai-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .ai-chip:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .ai-form {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-primary);
+    }
+
+    .ai-form input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-solid);
+      font-size: 0.85rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <div class="page-layer">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#top" class="brand-logo" aria-label="Code Agency">
+          <div class="logo-badge">
+            <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M46 12H42C24.3269 12 10 26.3269 10 44V46H46V12Z" fill="#0A1156"/>
+              <path d="M10 54V56C10 73.6731 24.3269 88 42 88H46C46 69.2223 30.7777 54 12 54H10Z" fill="#0A1156"/>
+              <path d="M54 12H88V46C69.2223 46 54 30.7777 54 12Z" fill="#F26522"/>
+              <path d="M54 54H88V88H86C68.3269 88 54 73.6731 54 56V54Z" fill="#F26522"/>
+            </svg>
+          </div>
+          <div class="logo-wordmark">Code <span>Agency</span></div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#services" data-i18n="navServices">সার্ভিসসমূহ</a>
+          <a href="#demos" data-i18n="navDemos">ডেমো</a>
+          <a href="#calculator" data-i18n="navCalculator">খরচ ক্যালকুলেটর</a>
+          <a href="#workflow" data-i18n="navWorkflow">কাজের ধাপ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" id="btnBn">বাংলা</button>
+            <button type="button" class="lang-btn" id="btnEn">EN</button>
+          </div>
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle Theme">☀️</button>
+          <button type="button" class="icon-btn menu-toggle" id="menuBtn" aria-label="Toggle Menu">☰</button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#services" data-i18n="navServices">সার্ভিসসমূহ</a>
+        <a href="#demos" data-i18n="navDemos">ডেমো</a>
+        <a href="#calculator" data-i18n="navCalculator">খরচ ক্যালকুলেটর</a>
+        <a href="#workflow" data-i18n="navWorkflow">কাজের ধাপ</a>
+        <a href="#" id="drawerOrderLink" data-i18n="orderNow">অর্ডার করুন</a>
+      </div>
+    </header>
+
+    <!-- Compact Hero Banner -->
+    <section class="hero-section" id="top">
+      <div class="container">
+        <div class="hero-shell">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-pill" id="heroPill">✨ স্মার্ট ওয়েব সল্যুশন</div>
+              <h1 class="hero-title" id="heroTitle">
+                আপনার ব্যবসার জন্য <span class="highlight">আধুনিক ওয়েবসাইট</span>
+              </h1>
+              <p class="hero-desc" id="heroDesc">
+                দ্রুত লোডিং, মোবাইল রেসপন্সিভ ডিজাইন ও সহজ অর্ডার সিস্টেমসহ আপনার ব্যবসার উপযোগী ওয়েবসাইট তৈরি করি।
+              </p>
+              <div class="hero-cta-row">
+                <button type="button" class="btn-primary" id="heroOrderBtn" data-i18n="orderNow">অর্ডার করুন →</button>
+                <a href="#calculator" class="btn-secondary" data-i18n="calcCta">খরচ হিসাব</a>
+              </div>
+            </div>
+
+            <div class="hero-3d-card" id="hero3dCard">
+              <div class="hero-3d-top">
+                <div class="dots"><span></span><span></span><span></span></div>
+                <span id="heroCardBadge">Code Agency Preview</span>
+              </div>
+              <div class="hero-preview-box">
+                <div class="hero-preview-title" id="heroCardTitle">ই-কমার্স ও সরাসরি অর্ডার</div>
+                <div class="hero-preview-sub" id="heroCardSub">ইনবক্সের ঝামেলা ছাড়াই ওয়েবসাইটে পরিষ্কার অর্ডার ও পেমেন্ট।</div>
+                <div class="hero-chips" id="heroChips">
+                  <span class="hero-chip">Mobile First</span>
+                  <span class="hero-chip">Fast UI</span>
+                  <span class="hero-chip">Easy Checkout</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-controls">
+            <div class="slide-dots" id="slideDots">
+              <button type="button" class="slide-dot active" data-slide="0" aria-label="Slide 1"></button>
+              <button type="button" class="slide-dot" data-slide="1" aria-label="Slide 2"></button>
+              <button type="button" class="slide-dot" data-slide="2" aria-label="Slide 3"></button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn" id="prevSlide" aria-label="Previous Slide">‹</button>
+              <button type="button" class="arrow-btn" id="nextSlide" aria-label="Next Slide">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="content-section" id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-tag" data-i18n="servicesTag">আমাদের সেবা</div>
+          <h2 class="section-title" data-i18n="servicesTitle">ব্যবসার প্রয়োজন অনুযায়ী ওয়েবসাইট সার্ভিস</h2>
+          <p class="section-sub" data-i18n="servicesSub">মোবাইল, ট্যাব ও ডেস্কটপে সমানভাবে কাজ করে এমন পরিচ্ছন্ন ও দ্রুতগতির ওয়েবসাইট।</p>
+        </div>
+
+        <div class="services-grid">
+          <article class="card reveal">
+            <div class="card-icon">🛒</div>
+            <h3 class="card-title" data-i18n="srvEcomTitle">ই-কমার্স ও অনলাইন শপ</h3>
+            <p class="card-text" data-i18n="srvEcomDesc">প্রোডাক্ট শোকেস, সহজ কার্ট-চেকআউট এবং বিকাশ/নগদ পেমেন্ট সাপোর্টসহ রেডি স্টোর।</p>
+            <button type="button" class="card-link select-service-btn" data-service="E-Commerce Store" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">🏫</div>
+            <h3 class="card-title" data-i18n="srvSchoolTitle">স্কুল, কলেজ ও কোচিং পোর্টাল</h3>
+            <p class="card-text" data-i18n="srvSchoolDesc">নোটিশ বোর্ড, ভর্তি তথ্য, রেজাল্ট ও শিক্ষক-শিক্ষার্থীদের প্রয়োজনীয় তথ্য এক জায়গায়।</p>
+            <button type="button" class="card-link select-service-btn" data-service="School & Institute" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">🏢</div>
+            <h3 class="card-title" data-i18n="srvBizTitle">বিজনেস ও ল্যান্ডিং পেজ</h3>
+            <p class="card-text" data-i18n="srvBizDesc">কাস্টমারদের আস্থা তৈরি ও দ্রুত লিড/কল পাওয়ার জন্য আধুনিক বিজনেস ওয়েবসাইট।</p>
+            <button type="button" class="card-link select-service-btn" data-service="Business & Landing" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">⚙️</div>
+            <h3 class="card-title" data-i18n="srvCustomTitle">Customized Website</h3>
+            <p class="card-text" data-i18n="srvCustomDesc">আপনার নির্দিষ্ট ওয়ার্কফ্লো, আলাদা ফিচার ও ব্র্যান্ড স্টাইল অনুযায়ী সম্পূর্ণ কাস্টমাইজড ওয়েবসাইট।</p>
+            <button type="button" class="card-link select-service-btn" data-service="Customized Website" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">📱</div>
+            <h3 class="card-title" data-i18n="srvRespTitle">মোবাইল-ফার্স্ট রেসপন্সিভ UI</h3>
+            <p class="card-text" data-i18n="srvRespDesc">ফোনের স্ক্রিনে সহজ নেভিগেশন, দ্রুত লোডিং এবং স্মুথ অ্যানিমেশনসহ পরিচ্ছন্ন ইউজার ইন্টারফেস।</p>
+            <button type="button" class="card-link select-service-btn" data-service="Landing Page" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">💬</div>
+            <h3 class="card-title" data-i18n="srvSupportTitle">ডাইরেক্ট অর্ডার ও সাপোর্ট</h3>
+            <p class="card-text" data-i18n="srvSupportDesc">WhatsApp, কল বা কাস্টম ফর্মের মাধ্যমে সহজে কাস্টমার যোগাযোগ ও ডেলিভারির পর সাপোর্ট।</p>
+            <button type="button" class="card-link select-service-btn" data-service="Customized Website" data-i18n="chooseService">এই সার্ভিস নিন →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demos Section -->
+    <section class="content-section" id="demos">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-tag" data-i18n="demosTag">লাইভ ডেমো</div>
+          <h2 class="section-title" data-i18n="demosTitle">কাজের নমুনা দেখুন</h2>
+          <p class="section-sub" data-i18n="demosSub">আপনার ব্যবসার ধরন অনুযায়ী ডেমো বেছে নিয়ে বিস্তারিত দেখুন বা অর্ডার করুন।</p>
+        </div>
+
+        <div class="filter-bar" id="demoFilterBar">
+          <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">সব</button>
+          <button type="button" class="filter-btn" data-filter="ecom" data-i18n="filterEcom">ই-কমার্স</button>
+          <button type="button" class="filter-btn" data-filter="school" data-i18n="filterSchool">স্কুল ও কোচিং</button>
+          <button type="button" class="filter-btn" data-filter="custom" data-i18n="filterCustom">Customized Website</button>
+        </div>
+
+        <div class="demo-grid" id="demoGrid">
+          <article class="card reveal" data-cat="ecom">
+            <span class="demo-badge">E-Commerce Demo</span>
+            <h3 class="card-title" data-i18n="demo1Title">স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ</h3>
+            <p class="card-text" data-i18n="demo1Desc">দ্রুত প্রোডাক্ট ব্রাউজিং, ভ্যারিয়েন্ট নির্বাচন ও সহজ চেকআউট ফ্লো।</p>
+            <div class="demo-actions">
+              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo1" data-i18n="viewDetails">বিস্তারিত</button>
+              <button type="button" class="btn-primary quick-order-demo" data-service="E-Commerce Store" data-i18n="orderThis">অর্ডার করুন</button>
+            </div>
+          </article>
+
+          <article class="card reveal" data-cat="school">
+            <span class="demo-badge">Education Portal</span>
+            <h3 class="card-title" data-i18n="demo2Title">একাডেমিক ও কোচিং পোর্টাল</h3>
+            <p class="card-text" data-i18n="demo2Desc">নোটিশ, কোর্স তথ্য, রেজাল্ট ও ভর্তি যোগাযোগের পরিচ্ছন্ন লেআউট।</p>
+            <div class="demo-actions">
+              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo2" data-i18n="viewDetails">বিস্তারিত</button>
+              <button type="button" class="btn-primary quick-order-demo" data-service="School & Institute" data-i18n="orderThis">অর্ডার করুন</button>
+            </div>
+          </article>
+
+          <article class="card reveal" data-cat="custom">
+            <span class="demo-badge">Customized Website</span>
+            <h3 class="card-title" data-i18n="demo3Title">কাস্টমাইজড ব্র্যান্ড ও সার্ভিস সাইট</h3>
+            <p class="card-text" data-i18n="demo3Desc">বিশেষ প্রয়োজন ও কাস্টম সেকশন অনুযায়ী তৈরি ওয়েবসাইট স্ট্রাকচার।</p>
+            <div class="demo-actions">
+              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo3" data-i18n="viewDetails">বিস্তারিত</button>
+              <button type="button" class="btn-primary quick-order-demo" data-service="Customized Website" data-i18n="orderThis">অর্ডার করুন</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cost Calculator (50% Reduced Pricing) -->
+    <section class="content-section" id="calculator">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-tag" data-i18n="calcTag">খরচ ক্যালকুলেটর</div>
+          <h2 class="section-title" data-i18n="calcTitle">আপনার ওয়েবসাইটের আনুমানিক খরচ হিসাব করুন</h2>
+          <p class="section-sub" data-i18n="calcSub">প্রয়োজনীয় অপশন নির্বাচন করে সাথে সাথে বাজেট ও ডেলিভারি সময় জেনে নিন।</p>
+        </div>
+
+        <div class="calc-box reveal">
+          <div class="calc-grid">
+            <div>
+              <div class="calc-group">
+                <span class="calc-label" data-i18n="calcTypeLabel">১. ওয়েবসাইটের ধরন নির্বাচন করুন</span>
+                <div class="option-pills cols-3" id="typeOptions">
+                  <button type="button" class="opt-btn active" data-price="2500" data-days="3" data-name="Landing Page">Landing Page (৳২,৫০০)</button>
+                  <button type="button" class="opt-btn" data-price="4500" data-days="5" data-name="Business & Landing">Business Site (৳৪,৫০০)</button>
+                  <button type="button" class="opt-btn" data-price="4500" data-days="6" data-name="School & Institute">School Portal (৳৪,৫০০)</button>
+                  <button type="button" class="opt-btn" data-price="6500" data-days="7" data-name="E-Commerce Store">E-Commerce (৳৬,৫০০)</button>
+                  <button type="button" class="opt-btn" data-price="8000" data-days="8" data-name="Customized Website">Customized Website (৳৮,০০০)</button>
+                </div>
+              </div>
+
+              <div class="calc-group">
+                <span class="calc-label" data-i18n="calcTierLabel">২. ডিজাইন ও অ্যানিমেশন লেভেল</span>
+                <div class="option-pills" id="tierOptions">
+                  <button type="button" class="opt-btn active" data-extra="0" data-days="0" data-tier="Standard Clean">Standard Clean (+৳০)</button>
+                  <button type="button" class="opt-btn" data-extra="1500" data-days="2" data-tier="3D Interactive">3D Interactive (+৳১,৫০০)</button>
+                </div>
+              </div>
+
+              <div class="calc-group">
+                <span class="calc-label" data-i18n="calcPagesLabel">৩. অতিরিক্ত পেজ সংখ্যা (প্রথম ৩ পেজ অন্তর্ভুক্ত)</span>
+                <div class="range-wrap">
+                  <input type="range" id="pageRange" min="0" max="10" value="0" />
+                  <strong id="pageCountLabel">০ পেজ</strong>
+                </div>
+              </div>
+
+              <div class="calc-group">
+                <span class="calc-label" data-i18n="calcAddonLabel">৪. অতিরিক্ত সুবিধা (Add-ons)</span>
+                <div class="addon-list" id="addonList">
+                  <label class="addon-item">
+                    <span><input type="checkbox" class="addon-check" data-price="1000" data-days="1" value="Domain & Hosting Setup" /> Domain & Hosting Setup</span>
+                    <strong>+৳১,০০০</strong>
+                  </label>
+                  <label class="addon-item">
+                    <span><input type="checkbox" class="addon-check" data-price="1500" data-days="2" value="bKash & Nagad Payment Flow" /> bKash & Nagad Flow</span>
+                    <strong>+৳১,৫০০</strong>
+                  </label>
+                  <label class="addon-item">
+                    <span><input type="checkbox" class="addon-check" data-price="1250" data-days="2" value="Admin Content Manager" /> Admin Manager</span>
+                    <strong>+৳১,২৫০</strong>
+                  </label>
+                  <label class="addon-item">
+                    <span><input type="checkbox" class="addon-check" data-price="1000" data-days="1" value="Bangla + English Toggle" /> Bangla + English</span>
+                    <strong>+৳১,০০০</strong>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-panel">
+              <div>
+                <div class="summary-meta" data-i18n="estTotalLabel">আনুমানিক মোট খরচ</div>
+                <div class="price-display" id="calcTotal">৳ ২,৫০০</div>
+                <div class="summary-meta" id="calcDays" style="margin-top:6px;">সম্ভাব্য ডেলিভারি: ৩ কার্যদিবস</div>
+                <div class="summary-meta" id="calcSummaryText" style="margin-top:10px;">
+                  প্যাকেজ: Landing Page • Standard Clean
+                </div>
+              </div>
+
+              <div class="summary-actions">
+                <button type="button" class="btn-primary" id="calcOrderBtn" data-i18n="orderWithQuote">এই হিসাব দিয়ে অর্ডার করুন</button>
+                <a href="#" class="btn-secondary" id="calcWaBtn" target="_blank" rel="noopener" data-i18n="sendWaQuote">WhatsApp-এ কোটেশন পাঠান</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section class="content-section" id="workflow">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-tag" data-i18n="workTag">কাজের প্রক্রিয়া</div>
+          <h2 class="section-title" data-i18n="workTitle">সহজ ৪ ধাপে আপনার ওয়েবসাইট</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="card reveal">
+            <div class="step-num">১</div>
+            <h3 class="card-title" data-i18n="step1Title">প্রয়োজন জানা</h3>
+            <p class="card-text" data-i18n="step1Desc">আপনার ব্যবসার ধরন, ফিচার ও পছন্দের ডিজাইন নিয়ে কথা বলি।</p>
+          </div>
+          <div class="card reveal">
+            <div class="step-num">২</div>
+            <h3 class="card-title" data-i18n="step2Title">ডিজাইন ও ডেভেলপমেন্ট</h3>
+            <p class="card-text" data-i18n="step2Desc">মোবাইল ও ডেস্কটপ রেসপন্সিভভাবে পরিচ্ছন্ন ও দ্রুতগতির সাইট তৈরি করি।</p>
+          </div>
+          <div class="card reveal">
+            <div class="step-num">৩</div>
+            <h3 class="card-title" data-i18n="step3Title">রিভিউ ও পরিমার্জন</h3>
+            <p class="card-text" data-i18n="step3Desc">প্রিভিউ দেখে আপনার মতামত অনুযায়ী প্রয়োজনীয় সংশোধন যুক্ত করি।</p>
+          </div>
+          <div class="card reveal">
+            <div class="step-num">৪</div>
+            <h3 class="card-title" data-i18n="step4Title">লাইভ ও হ্যান্ডওভার</h3>
+            <p class="card-text" data-i18n="step4Desc">ওয়েবসাইট লাইভ করে সহজ ব্যবহার ও সাপোর্ট নিশ্চিত করি।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a href="#top" class="brand-logo">
+          <div class="logo-badge">
+            <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M46 12H42C24.3269 12 10 26.3269 10 44V46H46V12Z" fill="#0A1156"/>
+              <path d="M10 54V56C10 73.6731 24.3269 88 42 88H46C46 69.2223 30.7777 54 12 54H10Z" fill="#0A1156"/>
+              <path d="M54 12H88V46C69.2223 46 54 30.7777 54 12Z" fill="#F26522"/>
+              <path d="M54 54H88V88H86C68.3269 88 54 73.6731 54 56V54Z" fill="#F26522"/>
+            </svg>
+          </div>
+          <div class="logo-wordmark">Code <span>Agency</span></div>
+        </a>
+        <div class="summary-meta" data-i18n="footerCopy">© Code Agency — স্মার্ট ও আধুনিক ওয়েব সল্যুশন।</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating WhatsApp & AI Assistant Buttons -->
+  <div class="floating-dock">
+    <button type="button" class="float-btn float-ai" id="aiToggleBtn" aria-label="AI Assistant">🤖</button>
+    <a href="https://wa.me/8801700000000?text=%E0%A6%B9%E0%A7%87%20Code%20Agency%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BF%20%E0%A6%93%E0%A7%9F%E0%A7%87%E0%A6%AC%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%9F%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener" class="float-btn float-wa" aria-label="Chat on WhatsApp">💬</a>
+  </div>
+
+  <!-- AI Chat Assistant Drawer -->
+  <div class="ai-drawer" id="aiDrawer" role="dialog" aria-label="Code Agency AI Assistant">
+    <div class="ai-header">
+      <span>Code Agency AI</span>
+      <button type="button" id="aiCloseBtn" style="color:#fff;font-size:1.1rem;" aria-label="Close AI Chat">✕</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot" id="aiWelcomeMsg">
+        স্বাগতম! ওয়েবসাইটের খরচ, প্যাকেজ বা অর্ডার নিয়ে প্রশ্ন করুন।
+      </div>
+    </div>
+    <div class="ai-quick">
+      <button type="button" class="ai-chip" data-q="price">খরচ কত?</button>
+      <button type="button" class="ai-chip" data-q="ecom">ই-কমার্স সাইট</button>
+      <button type="button" class="ai-chip" data-q="order">কীভাবে অর্ডার করব?</button>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input type="text" id="aiInput" placeholder="আপনার প্রশ্ন লিখুন..." required />
+      <button type="submit" class="btn-primary" style="padding:7px 12px;font-size:0.82rem;">➤</button>
+    </form>
+  </div>
+
+  <!-- Demo Detail Modal -->
+  <div class="modal-backdrop" id="demoModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="demoModalTitle">ডেমো বিস্তারিত</h3>
+        <button type="button" class="icon-btn" id="closeDemoModal">✕</button>
+      </div>
+      <p class="card-text" id="demoModalDesc"></p>
+      <ul id="demoModalFeatures" style="padding-left:18px;font-size:0.88rem;color:var(--text-secondary);margin-bottom:16px;"></ul>
+      <div class="demo-actions">
+        <button type="button" class="btn-primary" id="demoModalOrderBtn" data-i18n="orderThis">অর্ডার করুন</button>
+        <button type="button" class="btn-secondary" id="demoModalCloseBtn" data-i18n="closeBtn">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" data-i18n="orderModalTitle">ওয়েবসাইট অর্ডার ফর্ম</h3>
+        <button type="button" class="icon-btn" id="closeOrderModal">✕</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-field">
+          <label for="clientName" data-i18n="labelName">আপনার নাম</label>
+          <input type="text" id="clientName" class="form-control" required />
+        </div>
+        <div class="form-field">
+          <label for="clientPhone" data-i18n="labelPhone">মোবাইল / WhatsApp নম্বর</label>
+          <input type="tel" id="clientPhone" class="form-control" required />
+        </div>
+        <div class="form-field">
+          <label for="clientPackage" data-i18n="labelPackage">প্যাকেজ / সার্ভিস</label>
+          <input type="text" id="clientPackage" class="form-control" required />
+        </div>
+        <div class="form-field">
+          <label for="clientNote" data-i18n="labelNote">প্রয়োজনীয় তথ্য / নোট</label>
+          <textarea id="clientNote" rows="3" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;" data-i18n="submitOrder">অর্ডার রিকোয়েস্ট পাঠান</button>
+      </form>
+      <div id="orderSuccess" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(34,197,94,0.14);color:#22c55e;font-weight:700;font-size:0.88rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const i18n = {
+        bn: {
+          navServices: "সার্ভিসসমূহ",
+          navDemos: "ডেমো",
+          navCalculator: "খরচ ক্যালকুলেটর",
+          navWorkflow: "কাজের ধাপ",
+          orderNow: "অর্ডার করুন →",
+          calcCta: "খরচ হিসাব",
+          servicesTag: "আমাদের সেবা",
+          servicesTitle: "ব্যবসার প্রয়োজন অনুযায়ী ওয়েবসাইট সার্ভিস",
+          servicesSub: "মোবাইল, ট্যাব ও ডেস্কটপে সমানভাবে কাজ করে এমন পরিচ্ছন্ন ও দ্রুতগতির ওয়েবসাইট।",
+          srvEcomTitle: "ই-কমার্স ও অনলাইন শপ",
+          srvEcomDesc: "প্রোডাক্ট শোকেস, সহজ কার্ট-চেকআউট এবং বিকাশ/নগদ পেমেন্ট সাপোর্টসহ রেডি স্টোর।",
+          srvSchoolTitle: "স্কুল, কলেজ ও কোচিং পোর্টাল",
+          srvSchoolDesc: "নোটিশ বোর্ড, ভর্তি তথ্য, রেজাল্ট ও শিক্ষক-শিক্ষার্থীদের প্রয়োজনীয় তথ্য এক জায়গায়।",
+          srvBizTitle: "বিজনেস ও ল্যান্ডিং পেজ",
+          srvBizDesc: "কাস্টমারদের আস্থা তৈরি ও দ্রুত লিড/কল পাওয়ার জন্য আধুনিক বিজনেস ওয়েবসাইট।",
+          srvCustomTitle: "Customized Website",
+          srvCustomDesc: "আপনার নির্দিষ্ট ওয়ার্কফ্লো, আলাদা ফিচার ও ব্র্যান্ড স্টাইল অনুযায়ী সম্পূর্ণ কাস্টমাইজড ওয়েবসাইট।",
+          srvRespTitle: "মোবাইল-ফার্স্ট রেসপন্সিভ UI",
+          srvRespDesc: "ফোনের স্ক্রিনে সহজ নেভিগেশন, দ্রুত লোডিং এবং স্মুথ অ্যানিমেশনসহ পরিচ্ছন্ন ইউজার ইন্টারফেস।",
+          srvSupportTitle: "ডাইরেক্ট অর্ডার ও সাপোর্ট",
+          srvSupportDesc: "WhatsApp, কল বা কাস্টম ফর্মের মাধ্যমে সহজে কাস্টমার যোগাযোগ ও ডেলিভারির পর সাপোর্ট।",
+          chooseService: "এই সার্ভিস নিন →",
+          demosTag: "লাইভ ডেমো",
+          demosTitle: "কাজের নমুনা দেখুন",
+          demosSub: "আপনার ব্যবসার ধরন অনুযায়ী ডেমো বেছে নিয়ে বিস্তারিত দেখুন বা অর্ডার করুন।",
+          filterAll: "সব",
+          filterEcom: "ই-কমার্স",
+          filterSchool: "স্কুল ও কোচিং",
+          filterCustom: "Customized Website",
+          demo1Title: "স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ",
+          demo1Desc: "দ্রুত প্রোডাক্ট ব্রাউজিং, ভ্যারিয়েন্ট নির্বাচন ও সহজ চেকআউট ফ্লো।",
+          demo2Title: "একাডেমিক ও কোচিং পোর্টাল",
+          demo2Desc: "নোটিশ, কোর্স তথ্য, রেজাল্ট ও ভর্তি যোগাযোগের পরিচ্ছন্ন লেআউট।",
+          demo3Title: "কাস্টমাইজড ব্র্যান্ড ও সার্ভিস সাইট",
+          demo3Desc: "বিশেষ প্রয়োজন ও কাস্টম সেকশন অনুযায়ী তৈরি ওয়েবসাইট স্ট্রাকচার।",
+          viewDetails: "বিস্তারিত",
+          orderThis: "অর্ডার করুন",
+          closeBtn: "বন্ধ করুন",
+          calcTag: "খরচ ক্যালকুলেটর",
+          calcTitle: "আপনার ওয়েবসাইটের আনুমানিক খরচ হিসাব করুন",
+          calcSub: "প্রয়োজনীয় অপশন নির্বাচন করে সাথে সাথে বাজেট ও ডেলিভারি সময় জেনে নিন।",
+          calcTypeLabel: "১. ওয়েবসাইটের ধরন নির্বাচন করুন",
+          calcTierLabel: "২. ডিজাইন ও অ্যানিমেশন লেভেল",
+          calcPagesLabel: "৩. অতিরিক্ত পেজ সংখ্যা (প্রথম ৩ পেজ অন্তর্ভুক্ত)",
+          calcAddonLabel: "৪. অতিরিক্ত সুবিধা (Add-ons)",
+          estTotalLabel: "আনুমানিক মোট খরচ",
+          orderWithQuote: "এই হিসাব দিয়ে অর্ডার করুন",
+          sendWaQuote: "WhatsApp-এ কোটেশন পাঠান",
+          workTag: "কাজের প্রক্রিয়া",
+          workTitle: "সহজ ৪ ধাপে আপনার ওয়েবসাইট",
+          step1Title: "প্রয়োজন জানা",
+          step1Desc: "আপনার ব্যবসার ধরন, ফিচার ও পছন্দের ডিজাইন নিয়ে কথা বলি।",
+          step2Title: "ডিজাইন ও ডেভেলপমেন্ট",
+          step2Desc: "মোবাইল ও ডেস্কটপ রেসপন্সিভভাবে পরিচ্ছন্ন ও দ্রুতগতির সাইট তৈরি করি।",
+          step3Title: "রিভিউ ও পরিমার্জন",
+          step3Desc: "প্রিভিউ দেখে আপনার মতামত অনুযায়ী প্রয়োজনীয় সংশোধন যুক্ত করি।",
+          step4Title: "লাইভ ও হ্যান্ডওভার",
+          step4Desc: "ওয়েবসাইট লাইভ করে সহজ ব্যবহার ও সাপোর্ট নিশ্চিত করি।",
+          footerCopy: "© Code Agency — স্মার্ট ও আধুনিক ওয়েব সল্যুশন।",
+          orderModalTitle: "ওয়েবসাইট অর্ডার ফর্ম",
+          labelName: "আপনার নাম",
+          labelPhone: "মোবাইল / WhatsApp নম্বর",
+          labelPackage: "প্যাকেজ / সার্ভিস",
+          labelNote: "প্রয়োজনীয় তথ্য / নোট",
+          submitOrder: "অর্ডার রিকোয়েস্ট পাঠান",
+          aiWelcome: "স্বাগতম! ওয়েবসাইটের খরচ, প্যাকেজ বা অর্ডার নিয়ে প্রশ্ন করুন।"
+        },
+        en: {
+          navServices: "Services",
+          navDemos: "Demos",
+          navCalculator: "Cost Calculator",
+          navWorkflow: "Workflow",
+          orderNow: "Order Now →",
+          calcCta: "Calculate Cost",
+          servicesTag: "Our Services",
+          servicesTitle: "Website Services Built for Your Business",
+          servicesSub: "Clean, fast-loading websites designed for mobile, tablet, and desktop.",
+          srvEcomTitle: "E-Commerce & Online Store",
+          srvEcomDesc: "Product showcase, smooth checkout flow, and bKash/Nagad payment support.",
+          srvSchoolTitle: "School & Institute Portal",
+          srvSchoolDesc: "Notice board, admission details, results, and essential institution info in one place.",
+          srvBizTitle: "Business & Landing Page",
+          srvBizDesc: "Modern business pages crafted to build customer trust and generate inquiries.",
+          srvCustomTitle: "Customized Website",
+          srvCustomDesc: "Tailored website structure, workflows, and brand identity built for your exact needs.",
+          srvRespTitle: "Mobile-First Responsive UI",
+          srvRespDesc: "Easy thumb navigation, fast loading, and smooth motion across every screen size.",
+          srvSupportTitle: "Direct Order & Support",
+          srvSupportDesc: "Seamless WhatsApp, call, or form order flow with reliable post-launch support.",
+          chooseService: "Select Service →",
+          demosTag: "Live Demos",
+          demosTitle: "Explore Sample Work",
+          demosSub: "Pick a category that matches your business to preview details or place an order.",
+          filterAll: "All",
+          filterEcom: "E-Commerce",
+          filterSchool: "School & Institute",
+          filterCustom: "Customized Website",
+          demo1Title: "Smart Fashion & Lifestyle Shop",
+          demo1Desc: "Fast product browsing, variant selection, and clean checkout flow.",
+          demo2Title: "Academic & Coaching Portal",
+          demo2Desc: "Clear layout for notices, courses, results, and admissions.",
+          demo3Title: "Customized Brand & Service Site",
+          demo3Desc: "Custom-built sections and workflows tailored to specific goals.",
+          viewDetails: "Details",
+          orderThis: "Order Now",
+          closeBtn: "Close",
+          calcTag: "Cost Calculator",
+          calcTitle: "Estimate Your Website Cost",
+          calcSub: "Select options to see an instant budget estimate and delivery timeline.",
+          calcTypeLabel: "1. Select Website Type",
+          calcTierLabel: "2. Design & Animation Level",
+          calcPagesLabel: "3. Extra Pages (First 3 pages included)",
+          calcAddonLabel: "4. Optional Add-ons",
+          estTotalLabel: "Estimated Total",
+          orderWithQuote: "Order With This Estimate",
+          sendWaQuote: "Send Quote via WhatsApp",
+          workTag: "How We Work",
+          workTitle: "Your Website in 4 Simple Steps",
+          step1Title: "Discovery",
+          step1Desc: "We discuss your business goals, features, and preferred style.",
+          step2Title: "Design & Build",
+          step2Desc: "We craft a fast, responsive site for mobile and desktop.",
+          step3Title: "Review & Refine",
+          step3Desc: "You review the live preview and share feedback for polish.",
+          step4Title: "Launch & Support",
+          step4Desc: "We go live smoothly and help you get started.",
+          footerCopy: "© Code Agency — Smart & Interactive Web Solutions.",
+          orderModalTitle: "Website Order Form",
+          labelName: "Your Name",
+          labelPhone: "Mobile / WhatsApp Number",
+          labelPackage: "Package / Service",
+          labelNote: "Requirements / Notes",
+          submitOrder: "Submit Order Request",
+          aiWelcome: "Welcome! Ask about website pricing, packages, or how to order."
+        }
+      };
+
+      const heroSlides = [
+        {
+          bn: {
+            pill: "✨ স্মার্ট ওয়েব সল্যুশন",
+            title: 'আপনার ব্যবসার জন্য <span class="highlight">আধুনিক ওয়েবসাইট</span>',
+            desc: "দ্রুত লোডিং, মোবাইল রেসপন্সিভ ডিজাইন ও সহজ অর্ডার সিস্টেমসহ আপনার ব্যবসার উপযোগী ওয়েবসাইট তৈরি করি।",
+            cardTitle: "ই-কমার্স ও সরাসরি অর্ডার",
+            cardSub: "ইনবক্সের ঝামেলা ছাড়াই ওয়েবসাইটে পরিষ্কার অর্ডার ও পেমেন্ট ফ্লো।",
+            chips: ["Mobile First", "Fast UI", "Easy Checkout"]
+          },
+          en: {
+            pill: "✨ Smart Web Solutions",
+            title: 'Modern Websites Built for <span class="highlight">Real Growth</span>',
+            desc: "Fast loading, mobile-first design, and smooth order flows tailored to your business.",
+            cardTitle: "E-Commerce & Direct Checkout",
+            cardSub: "Turn inbox clutter into clean, structured website orders.",
+            chips: ["Mobile First", "Fast UI", "Easy Checkout"]
+          }
+        },
+        {
+          bn: {
+            pill: "🏫 শিক্ষা প্রতিষ্ঠান পোর্টাল",
+            title: 'স্কুল ও কোচিংয়ের <span class="highlight">ডিজিটাল উপস্থিতি</span>',
+            desc: "নোটিশ, রেজাল্ট ও ভর্তি তথ্যের জন্য পরিচ্ছন্ন এবং মোবাইল-বান্ধব পোর্টাল।",
+            cardTitle: "ইনস্টিটিউট ও নোটিশ পোর্টাল",
+            cardSub: "অভিভাবক ও শিক্ষার্থীদের জন্য সহজ তথ্য ও যোগাযোগ ব্যবস্থা।",
+            chips: ["Notices", "Results", "Responsive"]
+          },
+          en: {
+            pill: "🏫 Education Portals",
+            title: 'Clean Portals for <span class="highlight">Schools & Institutes</span>',
+            desc: "Clear layouts for announcements, results, and admissions on any screen.",
+            cardTitle: "Institute & Notice Portal",
+            cardSub: "Organized information and easy contact for students and parents.",
+            chips: ["Notices", "Results", "Responsive"]
+          }
+        },
+        {
+          bn: {
+            pill: "⚙️ কাস্টমাইজড ওয়েবসাইট",
+            title: 'আপনার মতো করে <span class="highlight">Customized Website</span>',
+            desc: "বিশেষ সেকশন, কাস্টম লেআউট ও ইন্টারেক্টিভ অ্যানিমেশনসহ ব্র্যান্ড ওয়েবসাইট।",
+            cardTitle: "3D & Interactive UI",
+            cardSub: "ডার্ক ও লাইট থিম এবং স্মুথ ইন্টারঅ্যাকশনের আধুনিক অভিজ্ঞতা।",
+            chips: ["3D Effect", "Dark/Light", "Custom Flow"]
+          },
+          en: {
+            pill: "⚙️ Customized Website",
+            title: 'Tailored <span class="highlight">Customized Website</span>',
+            desc: "Custom sections, interactive motion, and clean UI crafted for your brand.",
+            cardTitle: "3D & Interactive UI",
+            cardSub: "Dark & light themes with smooth, responsive interactions.",
+            chips: ["3D Effect", "Dark/Light", "Custom Flow"]
+          }
+        }
+      ];
+
+      const demoDetails = {
+        demo1: {
+          bn: {
+            title: "স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ",
+            desc: "অনলাইন প্রোডাক্ট সেলারদের জন্য তৈরি ক্লিন স্টোরফ্রন্ট লেআউট।",
+            features: ["ক্যাটাগরি ও ভ্যারিয়েন্ট প্রিভিউ", "সহজ কার্ট ও চেকআউট ফর্ম", "মোবাইল-বান্ধব প্রোডাক্ট কার্ড"]
+          },
+          en: {
+            title: "Smart Fashion & Lifestyle Shop",
+            desc: "Clean storefront layout crafted for online product sellers.",
+            features: ["Category & variant preview", "Simple cart & checkout form", "Mobile-friendly product cards"]
+          }
+        },
+        demo2: {
+          bn: {
+            title: "একাডেমিক ও কোচিং পোর্টাল",
+            desc: "স্কুল, কলেজ বা কোচিং সেন্টারের প্রয়োজনীয় তথ্য সাজানোর নমুনা।",
+            features: ["নোটিশ ও আপডেট সেকশন", "কোর্স ও শিক্ষক পরিচিতি", "ভর্তি ও যোগাযোগ ফর্ম"]
+          },
+          en: {
+            title: "Academic & Coaching Portal",
+            desc: "Sample structure for schools, colleges, and coaching centers.",
+            features: ["Notice & announcement board", "Course & faculty overview", "Admission & inquiry section"]
+          }
+        },
+        demo3: {
+          bn: {
+            title: "কাস্টমাইজড ব্র্যান্ড ও সার্ভিস সাইট",
+            desc: "বিশেষ ওয়ার্কফ্লো ও নিজস্ব ব্র্যান্ড স্টাইলে তৈরি ওয়েবসাইট নমুনা।",
+            features: ["কাস্টম সেকশন ও লেআউট", "ইন্টারেক্টিভ ভিজ্যুয়াল ইফেক্ট", "দ্রুত লোডিং ও সহজ কন্টাক্ট"]
+          },
+          en: {
+            title: "Customized Brand & Service Site",
+            desc: "Sample structure tailored to specific workflows and brand styles.",
+            features: ["Custom sections & layout", "Interactive visual motion", "Fast load & direct contact"]
+          }
+        }
+      };
+
+      let currentLang = "bn";
+      let currentSlide = 0;
+      let slideTimer = null;
+
+      function formatBDT(num) {
+        if (currentLang === "bn") {
+          return "৳ " + Number(num).toLocaleString("bn-BD");
+        }
+        return "৳ " + Number(num).toLocaleString("en-US");
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.body.setAttribute("data-lang", lang);
+        document.documentElement.lang = lang;
+        document.getElementById("btnBn").classList.toggle("active", lang === "bn");
+        document.getElementById("btnEn").classList.toggle("active", lang === "en");
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (i18n[lang][key]) {
+            el.textContent = i18n[lang][key];
+          }
+        });
+
+        document.getElementById("aiWelcomeMsg").textContent = i18n[lang].aiWelcome;
+        document.getElementById("aiInput").placeholder = lang === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Type your question...";
+        renderSlide(currentSlide);
+        updateCalculator();
+      }
+
+      function renderSlide(idx) {
+        currentSlide = (idx + heroSlides.length) % heroSlides.length;
+        const s = heroSlides[currentSlide][currentLang];
+        document.getElementById("heroPill").textContent = s.pill;
+        document.getElementById("heroTitle").innerHTML = s.title;
+        document.getElementById("heroDesc").textContent = s.desc;
+        document.getElementById("heroCardTitle").textContent = s.cardTitle;
+        document.getElementById("heroCardSub").textContent = s.cardSub;
+        document.getElementById("heroChips").innerHTML = s.chips
+          .map((c) => `<span class="hero-chip">${c}</span>`)
+          .join("");
+
+        document.querySelectorAll(".slide-dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === currentSlide);
+        });
+      }
+
+      function startSlideTimer() {
+        clearInterval(slideTimer);
+        slideTimer = setInterval(() => {
+          renderSlide(currentSlide + 1);
+        }, 5000);
+      }
+
+      document.getElementById("btnBn").addEventListener("click", () => applyLanguage("bn"));
+      document.getElementById("btnEn").addEventListener("click", () => applyLanguage("en"));
+
+      document.getElementById("prevSlide").addEventListener("click", () => {
+        renderSlide(currentSlide - 1);
+        startSlideTimer();
+      });
+
+      document.getElementById("nextSlide").addEventListener("click", () => {
+        renderSlide(currentSlide + 1);
+        startSlideTimer();
+      });
+
+      document.querySelectorAll(".slide-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          renderSlide(Number(dot.getAttribute("data-slide")));
+          startSlideTimer();
+        });
+      });
+
+      // Theme Toggle
+      const themeBtn = document.getElementById("themeBtn");
+      themeBtn.addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+      });
+
+      // Mobile Drawer
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      menuBtn.addEventListener("click", () => {
+        mobileDrawer.classList.toggle("open");
+      });
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => mobileDrawer.classList.remove("open"));
+      });
+
+      // Demo Filter & Modal
+      const demoModal = document.getElementById("demoModal");
+      let activeDemoService = "E-Commerce Store";
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.getAttribute("data-filter");
+          document.querySelectorAll("#demoGrid .card").forEach((card) => {
+            const cat = card.getAttribute("data-cat");
+            card.style.display = filter === "all" || filter === cat ? "" : "none";
+          });
+        });
+      });
+
+      document.querySelectorAll(".preview-demo-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-demo");
+          const info = demoDetails[key][currentLang];
+          document.getElementById("demoModalTitle").textContent = info.title;
+          document.getElementById("demoModalDesc").textContent = info.desc;
+          document.getElementById("demoModalFeatures").innerHTML = info.features
+            .map((f) => `<li style="margin-bottom:4px;">${f}</li>`)
+            .join("");
+          activeDemoService = key === "demo1" ? "E-Commerce Store" : key === "demo2" ? "School & Institute" : "Customized Website";
+          demoModal.classList.add("open");
+        });
+      });
+
+      document.getElementById("closeDemoModal").addEventListener("click", () => demoModal.classList.remove("open"));
+      document.getElementById("demoModalCloseBtn").addEventListener("click", () => demoModal.classList.remove("open"));
+      document.getElementById("demoModalOrderBtn").addEventListener("click", () => {
+        demoModal.classList.remove("open");
+        openOrderModal(activeDemoService);
+      });
+
+      // Order Modal
+      const orderModal = document.getElementById("orderModal");
+      const orderForm = document.getElementById("orderForm");
+      const orderSuccess = document.getElementById("orderSuccess");
+
+      function openOrderModal(pkgText) {
+        document.getElementById("clientPackage").value = pkgText || "";
+        orderSuccess.style.display = "none";
+        orderForm.style.display = "block";
+        orderModal.classList.add("open");
+      }
+
+      document.getElementById("heroOrderBtn").addEventListener("click", () => openOrderModal("Website Inquiry"));
+      document.getElementById("drawerOrderLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        openOrderModal("Website Inquiry");
+      });
+      document.querySelectorAll(".select-service-btn, .quick-order-demo").forEach((btn) => {
+        btn.addEventListener("click", () => openOrderModal(btn.getAttribute("data-service")));
+      });
+      document.getElementById("closeOrderModal").addEventListener("click", () => orderModal.classList.remove("open"));
+
+      orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        orderForm.style.display = "none";
+        orderSuccess.style.display = "block";
+        orderSuccess.textContent =
+          currentLang === "bn"
+            ? "ধন্যবাদ! আপনার অর্ডার রিকোয়েস্ট গ্রহণ করা হয়েছে। আমরা শীঘ্রই যোগাযোগ করব।"
+            : "Thank you! Your order request has been received. We will contact you shortly.";
+      });
+
+      // Cost Calculator (50% Reduced Pricing)
+      const typeBtns = document.querySelectorAll("#typeOptions .opt-btn");
+      const tierBtns = document.querySelectorAll("#tierOptions .opt-btn");
+      const pageRange = document.getElementById("pageRange");
+      const pageCountLabel = document.getElementById("pageCountLabel");
+      const addonChecks = document.querySelectorAll(".addon-check");
+
+      function updateCalculator() {
+        const activeType = document.querySelector("#typeOptions .opt-btn.active");
+        const activeTier = document.querySelector("#tierOptions .opt-btn.active");
+
+        const basePrice = Number(activeType.getAttribute("data-price"));
+        const baseDays = Number(activeType.getAttribute("data-days"));
+        const typeName = activeType.getAttribute("data-name");
+
+        const tierPrice = Number(activeTier.getAttribute("data-extra"));
+        const tierDays = Number(activeTier.getAttribute("data-days"));
+        const tierName = activeTier.getAttribute("data-tier");
+
+        const extraPages = Number(pageRange.value);
+        const pagePrice = extraPages * 350;
+
+        let addonPrice = 0;
+        let addonDays = 0;
+        const selectedAddons = [];
+        addonChecks.forEach((chk) => {
+          if (chk.checked) {
+            addonPrice += Number(chk.getAttribute("data-price"));
+            addonDays += Number(chk.getAttribute("data-days"));
+            selectedAddons.push(chk.value);
+          }
+        });
+
+        const total = basePrice + tierPrice + pagePrice + addonPrice;
+        const totalDays = baseDays + tierDays + addonDays + Math.ceil(extraPages / 4);
+
+        pageCountLabel.textContent =
+          currentLang === "bn"
+            ? `${extraPages.toLocaleString("bn-BD")} পেজ`
+            : `${extraPages} ${extraPages === 1 ? "Page" : "Pages"}`;
+
+        document.getElementById("calcTotal").textContent = formatBDT(total);
+        document.getElementById("calcDays").textContent =
+          currentLang === "bn"
+            ? `সম্ভাব্য ডেলিভারি: ${totalDays.toLocaleString("bn-BD")} কার্যদিবস`
+            : `Estimated Delivery: ${totalDays} ${totalDays === 1 ? "day" : "days"}`;
+
+        const addonSummary = selectedAddons.length ? ` • +${selectedAddons.join(", ")}` : "";
+        document.getElementById("calcSummaryText").textContent = `${typeName} • ${tierName} • +${extraPages}p${addonSummary}`;
+
+        const summaryLine = `${typeName} (${tierName}, +${extraPages} pages${addonSummary}) - Est. BDT ${total}`;
+        document.getElementById("calcOrderBtn").onclick = () => openOrderModal(summaryLine);
+        document.getElementById("calcWaBtn").href =
+          "https://wa.me/8801700000000?text=" + encodeURIComponent("Code Agency Quote: " + summaryLine);
+      }
+
+      typeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          typeBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          updateCalculator();
+        });
+      });
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tierBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          updateCalculator();
+        });
+      });
+
+      pageRange.addEventListener("input", updateCalculator);
+      addonChecks.forEach((chk) => chk.addEventListener("change", updateCalculator));
+
+      // AI Assistant Drawer
+      const aiDrawer = document.getElementById("aiDrawer");
+      const aiToggleBtn = document.getElementById("aiToggleBtn");
+      const aiCloseBtn = document.getElementById("aiCloseBtn");
+      const aiMessages = document.getElementById("aiMessages");
+      const aiForm = document.getElementById("aiForm");
+      const aiInput = document.getElementById("aiInput");
+
+      aiToggleBtn.addEventListener("click", () => aiDrawer.classList.toggle("open"));
+      aiCloseBtn.addEventListener("click", () => aiDrawer.classList.remove("open"));
+
+      function appendAiReply(qText) {
+        const userDiv = document.createElement("div");
+        userDiv.className = "ai-msg user";
+        userDiv.textContent = qText;
+        aiMessages.appendChild(userDiv);
+
+        const lower = qText.toLowerCase();
+        let reply =
+          currentLang === "bn"
+            ? "আপনি ক্যালকুলেটর থেকে তাৎক্ষণিক খরচের হিসাব দেখতে পারেন অথবা অর্ডার বাটনে ক্লিক করে আপনার প্রয়োজন জানাতে পারেন।"
+            : "You can check instant pricing in the Cost Calculator or click Order Now to share your requirements.";
+
+        if (lower.includes("price") || lower.includes("খরচ") || lower.includes("দাম")) {
+          reply =
+            currentLang === "bn"
+              ? "বেসিক প্যাকেজ শুরু ৳২,৫০০ থেকে এবং ক্যালকুলেটরে পেজ ও অ্যাড-অন অনুযায়ী সঠিক হিসাব দেখতে পারবেন।"
+              : "Packages start from ৳2,500, and you can customize pages and add-ons live in the Cost Calculator.";
+        } else if (lower.includes("ecom") || lower.includes("ই-কমার্স") || lower.includes("শপ")) {
+          reply =
+            currentLang === "bn"
+              ? "আমাদের ই-কমার্স প্যাকেজ ৳৬,৫০০ থেকে শুরু, যেখানে প্রোডাক্ট শোকেস ও সহজ চেকআউট সুবিধা রয়েছে।"
+              : "Our E-Commerce package starts at ৳6,500 with product showcase and smooth checkout flow.";
+        } else if (lower.includes("order") || lower.includes("অর্ডার")) {
+          reply =
+            currentLang === "bn"
+              ? "‘অর্ডার করুন’ বাটনে ক্লিক করে নাম ও নম্বর দিন, অথবা সরাসরি WhatsApp বাটনে মেসেজ পাঠান।"
+              : "Click Order Now to submit your details or tap the WhatsApp button to chat directly.";
+        }
+
+        const botDiv = document.createElement("div");
+        botDiv.className = "ai-msg bot";
+        botDiv.textContent = reply;
+        aiMessages.appendChild(botDiv);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      document.querySelectorAll(".ai-chip").forEach((chip) => {
+        chip.addEventListener("click", () => appendAiReply(chip.textContent));
+      });
+
+      aiForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = aiInput.value.trim();
+        if (!val) return;
+        aiInput.value = "";
+        appendAiReply(val);
+      });
+
+      // Scroll Progress & Reveal
+      const progressBar = document.getElementById("scrollProgress");
+      window.addEventListener("scroll", () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        progressBar.style.width = max > 0 ? `${(doc.scrollTop / max) * 100}%` : "0%";
+      }, { passive: true });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+      // Interactive Background Canvas Animation
+      const canvas = document.getElementById("bgCanvas");
+      const ctx = canvas.getContext("2d");
+      const pointer = { x: -9999, y: -9999, active: false };
+      const ripples = [];
+      let nodes = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = window.innerWidth < 640 ? 28 : 54;
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: Math.random() * 2.2 + 1.4
+        }));
+      }
+
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+      window.addEventListener("pointermove", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        ripples.push({ x: e.clientX, y: e.clientY, radius: 6, alpha: 0.65 });
+        nodes.forEach((n) => {
+          const dx = n.x - e.clientX;
+          const dy = n.y - e.clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 150 && dist > 1) {
+            n.vx += (dx / dist) * 2.2;
+            n.vy += (dy / dist) * 2.2;
+          }
+        });
+      }, { passive: true });
+
+      function drawBg() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+        ctx.clearRect(0, 0, w, h);
+
+        const dotColor = isLight ? "rgba(10, 17, 86, 0.24)" : "rgba(242, 101, 34, 0.34)";
+        const lineBase = isLight ? "10, 17, 86" : "242, 101, 34";
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (pointer.active) {
+            const dx = pointer.x - n.x;
+            const dy = pointer.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 140 && dist > 1) {
+              n.vx += (dx / dist) * 0.045;
+              n.vy += (dy / dist) * 0.045;
+            }
+          }
+
+          n.vx *= 0.985;
+          n.vy *= 0.985;
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < 0) n.x = w;
+          if (n.x > w) n.x = 0;
+          if (n.y < 0) n.y = h;
+          if (n.y > h) n.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dist = Math.hypot(n.x - m.x, n.y - m.y);
+            if (dist < 115) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(${lineBase}, ${(1 - dist / 115) * 0.16})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (let r = ripples.length - 1; r >= 0; r--) {
+          const rp = ripples[r];
+          rp.radius += 3.2;
+          rp.alpha -= 0.02;
+          if (rp.alpha <= 0) {
+            ripples.splice(r, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(242, 101, 34, ${rp.alpha})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        animId = requestAnimationFrame(drawBg);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          cancelAnimationFrame(animId);
+          clearInterval(slideTimer);
+        } else {
+          drawBg();
+          startSlideTimer();
+        }
+      });
+
+      resizeCanvas();
+      renderSlide(0);
+      startSlideTimer();
+      updateCalculator();
+      drawBg();
+    })();
+  </script>
+</body>
+</html>
