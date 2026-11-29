@@ -621,6 +621,131 @@
       color: var(--accent-orange);
     }
 
+    /* Packages Section */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .packages-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .packages-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .pkg-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .pkg-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(242, 101, 34, 0.55);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .pkg-thumb {
+      width: 100%;
+      height: 185px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0a1156 0%, #1e293b 50%, #f26522 100%);
+    }
+
+    .pkg-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .pkg-card:hover .pkg-thumb img {
+      transform: scale(1.04);
+    }
+
+    .pkg-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0a1156 0%, #312e81 55%, #f26522 100%);
+    }
+
+    .pkg-price-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(7, 11, 23, 0.82);
+      color: #ff884d;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+    }
+
+    .pkg-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .pkg-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(242, 101, 34, 0.14);
+      color: var(--accent-orange);
+    }
+
+    .pkg-footer {
+      padding: 0 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .pkg-modal-thumb {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
     /* Demos Section */
     .filter-bar {
       display: flex;
@@ -1128,6 +1253,7 @@
 
         <nav class="nav-links" aria-label="Primary Navigation">
           <a href="#services" data-i18n="navServices">সার্ভিসসমূহ</a>
+          <a href="#packages" data-i18n="navPackages">প্যাকেজসমূহ</a>
           <a href="#demos" data-i18n="navDemos">ডেমো</a>
           <a href="#calculator" data-i18n="navCalculator">খরচ ক্যালকুলেটর</a>
           <a href="#workflow" data-i18n="navWorkflow">কাজের ধাপ</a>
@@ -1145,6 +1271,7 @@
 
       <div class="mobile-drawer" id="mobileDrawer">
         <a href="#services" data-i18n="navServices">সার্ভিসসমূহ</a>
+        <a href="#packages" data-i18n="navPackages">প্যাকেজসমূহ</a>
         <a href="#demos" data-i18n="navDemos">ডেমো</a>
         <a href="#calculator" data-i18n="navCalculator">খরচ ক্যালকুলেটর</a>
         <a href="#workflow" data-i18n="navWorkflow">কাজের ধাপ</a>
@@ -1255,6 +1382,19 @@
             <button type="button" class="card-link select-service-btn" data-service="Customized Website" data-i18n="chooseService">এই সার্ভিস নিন →</button>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Packages Section (Connected with Admin Panel) -->
+    <section class="content-section" id="packages">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-tag" data-i18n="packagesTag">আমাদের প্যাকেজসমূহ</div>
+          <h2 class="section-title" data-i18n="packagesTitle">রেডি ও কাস্টম ওয়েবসাইট প্যাকেজ</h2>
+          <p class="section-sub" data-i18n="packagesSub">যেকোনো প্যাকেজে ক্লিক বা টাচ করে বিস্তারিত ফিচার ও লাইভ ডেমো লিংক দেখুন।</p>
+        </div>
+
+        <div class="packages-grid" id="packagesGrid"></div>
       </div>
     </section>
 
@@ -1470,6 +1610,30 @@
     </form>
   </div>
 
+  <!-- Package Detail Card Modal (Opens on Click / Touch on a Package) -->
+  <div class="modal-backdrop" id="packageModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="pkg-badge" id="pkgModalBadge" style="margin-bottom:4px;">Package</span>
+          <h3 class="modal-title" id="pkgModalTitle">প্যাকেজ বিস্তারিত</h3>
+        </div>
+        <button type="button" class="icon-btn" id="closePackageModal">✕</button>
+      </div>
+      <div id="pkgModalMedia"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <strong id="pkgModalPrice" style="font-size:1.25rem;color:var(--accent-orange);">৳ ৪,৫০০</strong>
+        <span id="pkgModalDays" class="summary-meta">ডেলিভারি: ৫ দিন</span>
+      </div>
+      <p class="card-text" id="pkgModalDesc"></p>
+      <ul id="pkgModalFeatures" style="padding-left:18px;font-size:0.88rem;color:var(--text-secondary);margin-bottom:16px;"></ul>
+      <div class="demo-actions" style="flex-wrap:wrap;">
+        <a href="#" id="pkgModalDemoLink" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1;" data-i18n="liveDemoBtn">লাইভ ডেমো দেখুন ↗</a>
+        <button type="button" class="btn-primary" id="pkgModalOrderBtn" style="flex:1;" data-i18n="orderThis">অর্ডার করুন</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Demo Detail Modal -->
   <div class="modal-backdrop" id="demoModal">
     <div class="modal-box">
@@ -1521,6 +1685,7 @@
       const i18n = {
         bn: {
           navServices: "সার্ভিসসমূহ",
+          navPackages: "প্যাকেজসমূহ",
           navDemos: "ডেমো",
           navCalculator: "খরচ ক্যালকুলেটর",
           navWorkflow: "কাজের ধাপ",
@@ -1529,6 +1694,11 @@
           servicesTag: "আমাদের সেবা",
           servicesTitle: "ব্যবসার প্রয়োজন অনুযায়ী ওয়েবসাইট সার্ভিস",
           servicesSub: "মোবাইল, ট্যাব ও ডেস্কটপে সমানভাবে কাজ করে এমন পরিচ্ছন্ন ও দ্রুতগতির ওয়েবসাইট।",
+          packagesTag: "আমাদের প্যাকেজসমূহ",
+          packagesTitle: "রেডি ও কাস্টম ওয়েবসাইট প্যাকেজ",
+          packagesSub: "যেকোনো প্যাকেজে ক্লিক বা টাচ করে বিস্তারিত ফিচার ও লাইভ ডেমো লিংক দেখুন।",
+          liveDemoBtn: "লাইভ ডেমো দেখুন ↗",
+          pkgClickHint: "বিস্তারিত ও ডেমো দেখুন →",
           srvEcomTitle: "ই-কমার্স ও অনলাইন শপ",
           srvEcomDesc: "প্রোডাক্ট শোকেস, সহজ কার্ট-চেকআউট এবং বিকাশ/নগদ পেমেন্ট সাপোর্টসহ রেডি স্টোর।",
           srvSchoolTitle: "স্কুল, কলেজ ও কোচিং পোর্টাল",
@@ -1589,6 +1759,7 @@
         },
         en: {
           navServices: "Services",
+          navPackages: "Packages",
           navDemos: "Demos",
           navCalculator: "Cost Calculator",
           navWorkflow: "Workflow",
@@ -1597,6 +1768,11 @@
           servicesTag: "Our Services",
           servicesTitle: "Website Services Built for Your Business",
           servicesSub: "Clean, fast-loading websites designed for mobile, tablet, and desktop.",
+          packagesTag: "Our Packages",
+          packagesTitle: "Ready & Custom Website Packages",
+          packagesSub: "Click or tap any package to view full details and its live demo link.",
+          liveDemoBtn: "Open Live Demo ↗",
+          pkgClickHint: "Tap for Details & Demo →",
           srvEcomTitle: "E-Commerce & Online Store",
           srvEcomDesc: "Product showcase, smooth checkout flow, and bKash/Nagad payment support.",
           srvSchoolTitle: "School & Institute Portal",
@@ -1656,6 +1832,73 @@
           aiWelcome: "Welcome! Ask about website pricing, packages, or how to order."
         }
       };
+
+      const PACKAGES_STORAGE_KEY = "codeagency_admin_packages_v1";
+      const ORDERS_STORAGE_KEY = "codeagency_admin_orders_v1";
+
+      const DEFAULT_PACKAGES = [
+        {
+          id: "pkg-starter-1",
+          titleBn: "স্টার্টার বিজনেস ল্যান্ডিং প্যাকেজ",
+          titleEn: "Starter Business Landing Package",
+          badgeBn: "বেস্ট সেলার",
+          badgeEn: "Best Seller",
+          price: 2500,
+          days: 3,
+          demoLink: "https://demo.codeagency.bd/starter-landing",
+          descBn: "নতুন ব্যবসা বা সার্ভিসের জন্য দ্রুত লোডিং, মোবাইল-রেসপন্সিভ ও সরাসরি WhatsApp অর্ডার বাটনসহ আধুনিক ল্যান্ডিং পেজ প্যাকেজ।",
+          descEn: "Fast-loading, mobile-responsive landing page package with direct WhatsApp inquiry and modern UI for startups and service providers.",
+          featuresBn: ["মোবাইল-ফার্স্ট রেসপন্সিভ ডিজাইন", "সরাসরি WhatsApp ও কল বাটন", "ডার্ক ও লাইট থিম সুইচার", "ফ্রি বেসিক SEO ও স্পিড অপ্টিমাইজেশন"],
+          featuresEn: ["Mobile-First Responsive Design", "Direct WhatsApp & Call Integration", "Dark & Light Theme Switcher", "Basic SEO & Speed Optimization"],
+          imageData: "",
+          status: "active"
+        },
+        {
+          id: "pkg-ecom-1",
+          titleBn: "স্মার্ট ই-কমার্স স্টোর প্যাকেজ",
+          titleEn: "Smart E-Commerce Store Package",
+          badgeBn: "জনপ্রিয় প্যাকেজ",
+          badgeEn: "Popular",
+          price: 6500,
+          days: 6,
+          demoLink: "https://demo.codeagency.bd/smart-ecommerce",
+          descBn: "সম্পূর্ণ অনলাইন শপ প্যাকেজ—যেখানে প্রোডাক্ট গ্যালারি, কার্ট-চেকআউট, বিকাশ/নগদ পেমেন্ট এবং সহজ অ্যাডমিন প্যানেল অন্তর্ভুক্ত।",
+          descEn: "Complete online shop package including product showcase, smooth checkout flow, bKash/Nagad support, and an easy admin panel.",
+          featuresBn: ["আনলিমিটেড প্রোডাক্ট ও ক্যাটাগরি", "বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি চেকআউট", "অ্যাডমিন প্যানেল থেকে প্রোডাক্ট ম্যানেজমেন্ট", "বাংলা ও ইংরেজি দ্বিভাষিক সাপোর্ট"],
+          featuresEn: ["Unlimited Products & Categories", "bKash, Nagad & COD Checkout", "Admin Panel Product Management", "Bilingual Bengali & English UI"],
+          imageData: "",
+          status: "active"
+        },
+        {
+          id: "pkg-edu-1",
+          titleBn: "স্কুল ও কোচিং পোর্টাল প্যাকেজ",
+          titleEn: "School & Coaching Portal Package",
+          badgeBn: "শিক্ষা প্রতিষ্ঠান",
+          badgeEn: "Education",
+          price: 4500,
+          days: 5,
+          demoLink: "https://demo.codeagency.bd/edu-portal",
+          descBn: "স্কুল, কলেজ ও কোচিং সেন্টারের জন্য ডিজিটাল নোটিশ বোর্ড, অনলাইন ভর্তি ফর্ম, রেজাল্ট ও শিক্ষক পরিচিতিসহ পরিপূর্ণ পোর্টাল।",
+          descEn: "Complete portal for schools, colleges, and coaching centers with digital notice board, online admission form, and faculty showcase.",
+          featuresBn: ["ডিজিটাল নোটিশ ও রুটিন বোর্ড", "অনলাইন ভর্তি আবেদন ফর্ম", "রেজাল্ট ও গ্যালারি সেকশন", "অ্যাডমিন প্যানেল থেকে সহজ আপডেট"],
+          featuresEn: ["Digital Notice & Routine Board", "Online Admission Form", "Results & Gallery Section", "Easy Admin Panel Updates"],
+          imageData: "",
+          status: "active"
+        }
+      ];
+
+      function getPackagesList() {
+        try {
+          const raw = localStorage.getItem(PACKAGES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          } else {
+            localStorage.setItem(PACKAGES_STORAGE_KEY, JSON.stringify(DEFAULT_PACKAGES));
+          }
+        } catch (err) {}
+        return DEFAULT_PACKAGES;
+      }
 
       const heroSlides = [
         {
@@ -1764,6 +2007,126 @@
         return "৳ " + Number(num).toLocaleString("en-US");
       }
 
+      const packageModal = document.getElementById("packageModal");
+      let activePackageForOrder = "";
+
+      function openPackageDetailModal(pkg) {
+        const isBn = currentLang === "bn";
+        const title = isBn ? (pkg.titleBn || pkg.titleEn) : (pkg.titleEn || pkg.titleBn);
+        const badge = isBn ? (pkg.badgeBn || pkg.badgeEn || "প্যাকেজ") : (pkg.badgeEn || pkg.badgeBn || "Package");
+        const desc = isBn ? (pkg.descBn || pkg.descEn || "") : (pkg.descEn || pkg.descBn || "");
+        const features = isBn
+          ? (Array.isArray(pkg.featuresBn) && pkg.featuresBn.length ? pkg.featuresBn : (pkg.featuresEn || []))
+          : (Array.isArray(pkg.featuresEn) && pkg.featuresEn.length ? pkg.featuresEn : (pkg.featuresBn || []));
+
+        document.getElementById("pkgModalBadge").textContent = badge;
+        document.getElementById("pkgModalTitle").textContent = title;
+        document.getElementById("pkgModalPrice").textContent = formatBDT(pkg.price || 0);
+        document.getElementById("pkgModalDays").textContent = isBn
+          ? `ডেলিভারি: ${Number(pkg.days || 5).toLocaleString("bn-BD")} দিন`
+          : `Delivery: ${Number(pkg.days || 5)} Days`;
+        document.getElementById("pkgModalDesc").textContent = desc;
+
+        const mediaBox = document.getElementById("pkgModalMedia");
+        if (pkg.imageData) {
+          mediaBox.innerHTML = `<img src="${pkg.imageData}" alt="${title}" class="pkg-modal-thumb" />`;
+        } else {
+          mediaBox.innerHTML = "";
+        }
+
+        const featList = document.getElementById("pkgModalFeatures");
+        featList.innerHTML = features.map((f) => `<li style="margin-bottom:5px;">${f}</li>`).join("");
+
+        const demoLinkEl = document.getElementById("pkgModalDemoLink");
+        const rawUrl = (pkg.demoLink || "").trim();
+        if (rawUrl) {
+          const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+          demoLinkEl.href = safeUrl;
+          demoLinkEl.style.display = "inline-flex";
+        } else {
+          demoLinkEl.style.display = "none";
+        }
+
+        activePackageForOrder = `${title} (${formatBDT(pkg.price || 0)})`;
+        packageModal.classList.add("open");
+      }
+
+      document.getElementById("closePackageModal").addEventListener("click", () => packageModal.classList.remove("open"));
+      packageModal.addEventListener("click", (e) => {
+        if (e.target === packageModal) packageModal.classList.remove("open");
+      });
+      document.getElementById("pkgModalOrderBtn").addEventListener("click", () => {
+        packageModal.classList.remove("open");
+        openOrderModal(activePackageForOrder);
+      });
+
+      function renderPackages() {
+        const grid = document.getElementById("packagesGrid");
+        if (!grid) return;
+        const isBn = currentLang === "bn";
+        const allPkgs = getPackagesList().filter((p) => (p.status || "active") === "active");
+
+        if (!allPkgs.length) {
+          grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">${
+            isBn ? "বর্তমানে কোনো প্যাকেজ যুক্ত করা হয়নি।" : "No active packages available right now."
+          }</div>`;
+          return;
+        }
+
+        grid.innerHTML = allPkgs
+          .map((pkg) => {
+            const title = isBn ? (pkg.titleBn || pkg.titleEn) : (pkg.titleEn || pkg.titleBn);
+            const badge = isBn ? (pkg.badgeBn || pkg.badgeEn || "প্যাকেজ") : (pkg.badgeEn || pkg.badgeBn || "Package");
+            const desc = isBn ? (pkg.descBn || pkg.descEn || "") : (pkg.descEn || pkg.descBn || "");
+            const thumbHtml = pkg.imageData
+              ? `<img src="${pkg.imageData}" alt="${title}" loading="lazy" />`
+              : `<div class="pkg-thumb-fallback">
+                  <span style="font-size:1.7rem;">📦</span>
+                  <strong style="font-size:0.95rem;">${title}</strong>
+                </div>`;
+
+            return `
+              <article class="pkg-card" data-pkg-id="${pkg.id}" tabindex="0" role="button" aria-label="${title}">
+                <div>
+                  <div class="pkg-thumb">
+                    ${thumbHtml}
+                    <span class="pkg-price-pill">${formatBDT(pkg.price || 0)}</span>
+                  </div>
+                  <div class="pkg-body">
+                    <span class="pkg-badge">${badge}</span>
+                    <h3 class="card-title">${title}</h3>
+                    <p class="card-text" style="margin-bottom:0;">${desc}</p>
+                  </div>
+                </div>
+                <div class="pkg-footer">
+                  <span>${i18n[currentLang].pkgClickHint}</span>
+                  <span>${isBn ? `${Number(pkg.days || 5).toLocaleString("bn-BD")} দিন` : `${pkg.days || 5}d`}</span>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".pkg-card").forEach((card) => {
+          const pkgId = card.getAttribute("data-pkg-id");
+          const pkg = allPkgs.find((item) => item.id === pkgId);
+          if (!pkg) return;
+          card.addEventListener("click", () => openPackageDetailModal(pkg));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openPackageDetailModal(pkg);
+            }
+          });
+        });
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === PACKAGES_STORAGE_KEY) {
+          renderPackages();
+        }
+      });
+
       function applyLanguage(lang) {
         currentLang = lang;
         document.body.setAttribute("data-lang", lang);
@@ -1781,6 +2144,7 @@
         document.getElementById("aiWelcomeMsg").textContent = i18n[lang].aiWelcome;
         document.getElementById("aiInput").placeholder = lang === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Type your question...";
         renderSlide(currentSlide);
+        renderPackages();
         updateCalculator();
       }
 
@@ -1908,6 +2272,22 @@
 
       orderForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        try {
+          const clientName = document.getElementById("clientName").value.trim();
+          const phone = document.getElementById("clientPhone").value.trim();
+          const pkgLabel = document.getElementById("clientPackage").value.trim();
+          const existing = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || "[]");
+          existing.unshift({
+            id: "ORD-" + Math.floor(1050 + Math.random() * 890),
+            clientName,
+            phone,
+            packageLabel: pkgLabel,
+            amount: 4500,
+            status: "new",
+            date: new Date().toISOString().slice(0, 10)
+          });
+          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(existing));
+        } catch (err) {}
         orderForm.style.display = "none";
         orderSuccess.style.display = "block";
         orderSuccess.textContent =
@@ -2199,6 +2579,7 @@
 
       resizeCanvas();
       renderSlide(0);
+      renderPackages();
       startSlideTimer();
       updateCalculator();
       drawBg();
