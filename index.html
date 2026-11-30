@@ -293,6 +293,23 @@
       padding: 18px;
       overflow: hidden;
       backdrop-filter: blur(12px);
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.35s ease, border-color var(--transition);
+    }
+    .hero-shell.has-banner-img::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(7, 11, 23, 0.88) 0%, rgba(10, 17, 86, 0.72) 55%, rgba(7, 11, 23, 0.78) 100%);
+      z-index: 0;
+    }
+    [data-theme="light"] .hero-shell.has-banner-img::before {
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 248, 252, 0.82) 55%, rgba(255, 255, 255, 0.86) 100%);
+    }
+    .hero-shell > * {
+      position: relative;
+      z-index: 1;
     }
 
     .hero-grid {
@@ -1282,7 +1299,7 @@
     <!-- Compact Hero Banner -->
     <section class="hero-section" id="top">
       <div class="container">
-        <div class="hero-shell">
+        <div class="hero-shell" id="heroShell">
           <div class="hero-grid">
             <div>
               <div class="hero-pill" id="heroPill">✨ স্মার্ট ওয়েব সল্যুশন</div>
@@ -1577,7 +1594,7 @@
           </div>
           <div class="logo-wordmark">Code <span>Agency</span></div>
         </a>
-        <div class="summary-meta" data-i18n="footerCopy">© Code Agency — স্মার্ট ও আধুনিক ওয়েব সল্যুশন।</div>
+        <div><div class="summary-meta" data-i18n="footerCopy">© Code Agency — স্মার্ট ও আধুনিক ওয়েব সল্যুশন।</div><div class="summary-meta" id="footerContactMeta" style="font-size:0.78rem;margin-top:4px;opacity:0.85;"></div></div>
       </div>
     </footer>
   </div>
@@ -1585,7 +1602,7 @@
   <!-- Floating WhatsApp & AI Assistant Buttons -->
   <div class="floating-dock">
     <button type="button" class="float-btn float-ai" id="aiToggleBtn" aria-label="AI Assistant">🤖</button>
-    <a href="https://wa.me/8801700000000?text=%E0%A6%B9%E0%A7%87%20Code%20Agency%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BF%20%E0%A6%93%E0%A7%9F%E0%A7%87%E0%A6%AC%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%9F%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener" class="float-btn float-wa" aria-label="Chat on WhatsApp">💬</a>
+    <a href="https://wa.me/8801700000000?text=%E0%A6%B9%E0%A7%87%20Code%20Agency%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BF%20%E0%A6%93%E0%A7%9F%E0%A7%87%E0%A6%AC%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%9F%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener" id="floatingWaBtn" class="float-btn float-wa" aria-label="Chat on WhatsApp">💬</a>
   </div>
 
   <!-- AI Chat Assistant Drawer -->
@@ -1835,6 +1852,10 @@
 
       const PACKAGES_STORAGE_KEY = "codeagency_admin_packages_v1";
       const ORDERS_STORAGE_KEY = "codeagency_admin_orders_v1";
+      const BANNERS_STORAGE_KEY = "codeagency_admin_banners_v1";
+      const PRICING_STORAGE_KEY = "codeagency_admin_pricing_v1";
+      const SETTINGS_STORAGE_KEY = "codeagency_admin_settings_v1";
+      const DEMOS_STORAGE_KEY = "codeagency_admin_demos_v1";
 
       const DEFAULT_PACKAGES = [
         {
@@ -1900,23 +1921,27 @@
         return DEFAULT_PACKAGES;
       }
 
-      const heroSlides = [
+      const defaultHeroSlides = [
         {
           bn: {
             pill: "✨ স্মার্ট ওয়েব সল্যুশন",
             title: 'আপনার ব্যবসার জন্য <span class="highlight">আধুনিক ওয়েবসাইট</span>',
             desc: "দ্রুত লোডিং, মোবাইল রেসপন্সিভ ডিজাইন ও সহজ অর্ডার সিস্টেমসহ আপনার ব্যবসার উপযোগী ওয়েবসাইট তৈরি করি।",
+            cta: "অর্ডার করুন →",
             cardTitle: "ই-কমার্স ও সরাসরি অর্ডার",
             cardSub: "ইনবক্সের ঝামেলা ছাড়াই ওয়েবসাইটে পরিষ্কার অর্ডার ও পেমেন্ট ফ্লো।",
-            chips: ["Mobile First", "Fast UI", "Easy Checkout"]
+            chips: ["Mobile First", "Fast UI", "Easy Checkout"],
+            imageData: ""
           },
           en: {
             pill: "✨ Smart Web Solutions",
             title: 'Modern Websites Built for <span class="highlight">Real Growth</span>',
             desc: "Fast loading, mobile-first design, and smooth order flows tailored to your business.",
+            cta: "Order Now →",
             cardTitle: "E-Commerce & Direct Checkout",
             cardSub: "Turn inbox clutter into clean, structured website orders.",
-            chips: ["Mobile First", "Fast UI", "Easy Checkout"]
+            chips: ["Mobile First", "Fast UI", "Easy Checkout"],
+            imageData: ""
           }
         },
         {
@@ -1924,17 +1949,21 @@
             pill: "🏫 শিক্ষা প্রতিষ্ঠান পোর্টাল",
             title: 'স্কুল ও কোচিংয়ের <span class="highlight">ডিজিটাল উপস্থিতি</span>',
             desc: "নোটিশ, রেজাল্ট ও ভর্তি তথ্যের জন্য পরিচ্ছন্ন এবং মোবাইল-বান্ধব পোর্টাল।",
+            cta: "অর্ডার করুন →",
             cardTitle: "ইনস্টিটিউট ও নোটিশ পোর্টাল",
             cardSub: "অভিভাবক ও শিক্ষার্থীদের জন্য সহজ তথ্য ও যোগাযোগ ব্যবস্থা।",
-            chips: ["Notices", "Results", "Responsive"]
+            chips: ["Notices", "Results", "Responsive"],
+            imageData: ""
           },
           en: {
             pill: "🏫 Education Portals",
             title: 'Clean Portals for <span class="highlight">Schools & Institutes</span>',
             desc: "Clear layouts for announcements, results, and admissions on any screen.",
+            cta: "Order Now →",
             cardTitle: "Institute & Notice Portal",
             cardSub: "Organized information and easy contact for students and parents.",
-            chips: ["Notices", "Results", "Responsive"]
+            chips: ["Notices", "Results", "Responsive"],
+            imageData: ""
           }
         },
         {
@@ -1942,20 +1971,97 @@
             pill: "⚙️ কাস্টমাইজড ওয়েবসাইট",
             title: 'আপনার মতো করে <span class="highlight">Customized Website</span>',
             desc: "বিশেষ সেকশন, কাস্টম লেআউট ও ইন্টারেক্টিভ অ্যানিমেশনসহ ব্র্যান্ড ওয়েবসাইট।",
+            cta: "অর্ডার করুন →",
             cardTitle: "3D & Interactive UI",
             cardSub: "ডার্ক ও লাইট থিম এবং স্মুথ ইন্টারঅ্যাকশনের আধুনিক অভিজ্ঞতা।",
-            chips: ["3D Effect", "Dark/Light", "Custom Flow"]
+            chips: ["3D Effect", "Dark/Light", "Custom Flow"],
+            imageData: ""
           },
           en: {
             pill: "⚙️ Customized Website",
             title: 'Tailored <span class="highlight">Customized Website</span>',
             desc: "Custom sections, interactive motion, and clean UI crafted for your brand.",
+            cta: "Order Now →",
             cardTitle: "3D & Interactive UI",
             cardSub: "Dark & light themes with smooth, responsive interactions.",
-            chips: ["3D Effect", "Dark/Light", "Custom Flow"]
+            chips: ["3D Effect", "Dark/Light", "Custom Flow"],
+            imageData: ""
           }
         }
       ];
+
+      function getActiveHeroSlides() {
+        try {
+          const raw = localStorage.getItem(BANNERS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const active = parsed.filter((b) => (b.status || "active") === "active");
+              if (active.length > 0) {
+                return active.map((b) => ({
+                  bn: {
+                    pill: "✨ " + (b.badgeBn || b.badgeEn || "বিশেষ অফার"),
+                    title: b.titleBn || b.titleEn || "",
+                    desc: b.desc || "",
+                    cta: (b.ctaBn || "অর্ডার করুন") + " →",
+                    cardTitle: b.titleBn || b.titleEn || "Code Agency",
+                    cardSub: b.desc || "",
+                    chips: ["Mobile First", "Fast UI", "Live Support"],
+                    imageData: b.imageData || ""
+                  },
+                  en: {
+                    pill: "✨ " + (b.badgeEn || b.badgeBn || "Featured Offer"),
+                    title: b.titleEn || b.titleBn || "",
+                    desc: b.desc || "",
+                    cta: (b.ctaEn || "Order Now") + " →",
+                    cardTitle: b.titleEn || b.titleBn || "Code Agency",
+                    cardSub: b.desc || "",
+                    chips: ["Mobile First", "Fast UI", "Live Support"],
+                    imageData: b.imageData || ""
+                  }
+                }));
+              }
+            }
+          }
+        } catch (err) {}
+        return defaultHeroSlides;
+      }
+
+      function getAgencySettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              return {
+                whatsapp: (parsed.whatsapp || "8801700000000").replace(/\D/g, "") || "8801700000000",
+                email: parsed.email || "hello@codeagency.bd",
+                location: parsed.location || "ঢাকা, বাংলাদেশ • ২৪/৭ অনলাইন সাপোর্ট"
+              };
+            }
+          }
+        } catch (err) {}
+        return {
+          whatsapp: "8801700000000",
+          email: "hello@codeagency.bd",
+          location: "ঢাকা, বাংলাদেশ • ২৪/৭ অনলাইন সাপোর্ট"
+        };
+      }
+
+      function applyAgencySettings() {
+        const s = getAgencySettings();
+        const floatWa = document.getElementById("floatingWaBtn");
+        if (floatWa) {
+          const msg = currentLang === "bn"
+            ? "হ্যালো Code Agency, আমি একটি ওয়েবসাইট নিতে চাই।"
+            : "Hello Code Agency, I want to order a website.";
+          floatWa.href = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(msg)}`;
+        }
+        const footerMeta = document.getElementById("footerContactMeta");
+        if (footerMeta) {
+          footerMeta.textContent = `📞 +${s.whatsapp} • ✉️ ${s.email} • 📍 ${s.location}`;
+        }
+      }
 
       const demoDetails = {
         demo1: {
@@ -2121,12 +2227,6 @@
         });
       }
 
-      window.addEventListener("storage", (e) => {
-        if (e.key === PACKAGES_STORAGE_KEY) {
-          renderPackages();
-        }
-      });
-
       function applyLanguage(lang) {
         currentLang = lang;
         document.body.setAttribute("data-lang", lang);
@@ -2145,24 +2245,49 @@
         document.getElementById("aiInput").placeholder = lang === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Type your question...";
         renderSlide(currentSlide);
         renderPackages();
-        updateCalculator();
+        renderDynamicPricing();
+        applyAgencySettings();
       }
 
       function renderSlide(idx) {
-        currentSlide = (idx + heroSlides.length) % heroSlides.length;
-        const s = heroSlides[currentSlide][currentLang];
+        const slides = getActiveHeroSlides();
+        currentSlide = ((idx % slides.length) + slides.length) % slides.length;
+        const s = slides[currentSlide][currentLang];
         document.getElementById("heroPill").textContent = s.pill;
         document.getElementById("heroTitle").innerHTML = s.title;
         document.getElementById("heroDesc").textContent = s.desc;
+        if (s.cta) {
+          document.getElementById("heroOrderBtn").textContent = s.cta;
+        }
         document.getElementById("heroCardTitle").textContent = s.cardTitle;
         document.getElementById("heroCardSub").textContent = s.cardSub;
         document.getElementById("heroChips").innerHTML = s.chips
           .map((c) => `<span class="hero-chip">${c}</span>`)
           .join("");
 
-        document.querySelectorAll(".slide-dot").forEach((dot, i) => {
-          dot.classList.toggle("active", i === currentSlide);
-        });
+        const heroShell = document.getElementById("heroShell");
+        if (heroShell) {
+          if (s.imageData) {
+            heroShell.style.backgroundImage = `url("${s.imageData}")`;
+            heroShell.classList.add("has-banner-img");
+          } else {
+            heroShell.style.backgroundImage = "";
+            heroShell.classList.remove("has-banner-img");
+          }
+        }
+
+        const dotsWrap = document.getElementById("slideDots");
+        if (dotsWrap) {
+          dotsWrap.innerHTML = slides
+            .map((_, i) => `<button type="button" class="slide-dot ${i === currentSlide ? "active" : ""}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`)
+            .join("");
+          dotsWrap.querySelectorAll(".slide-dot").forEach((dot) => {
+            dot.addEventListener("click", () => {
+              renderSlide(Number(dot.getAttribute("data-slide")));
+              startSlideTimer();
+            });
+          });
+        }
       }
 
       function startSlideTimer() {
@@ -2287,6 +2412,9 @@
             date: new Date().toISOString().slice(0, 10)
           });
           localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(existing));
+          if (window.__syncOrderToFirebase) {
+            window.__syncOrderToFirebase(existing);
+          }
         } catch (err) {}
         orderForm.style.display = "none";
         orderSuccess.style.display = "block";
@@ -2296,80 +2424,188 @@
             : "Thank you! Your order request has been received. We will contact you shortly.";
       });
 
-      // Cost Calculator (50% Reduced Pricing)
-      const typeBtns = document.querySelectorAll("#typeOptions .opt-btn");
-      const tierBtns = document.querySelectorAll("#tierOptions .opt-btn");
+      // Cost Calculator (Synced with Admin Panel Pricing)
+      const DEFAULT_PRICING_CFG = {
+        types: [
+          { id: "landing", nameBn: "ল্যান্ডিং পেজ", nameEn: "Landing Page", basePrice: 2500, days: 3 },
+          { id: "business", nameBn: "বিজনেস সাইট", nameEn: "Business Site", basePrice: 4500, days: 5 },
+          { id: "school", nameBn: "স্কুল / প্রতিষ্ঠান পোর্টাল", nameEn: "School Portal", basePrice: 4500, days: 6 },
+          { id: "ecommerce", nameBn: "ই-কমার্স স্টোর", nameEn: "E-Commerce Store", basePrice: 6500, days: 7 },
+          { id: "customized", nameBn: "কাস্টমাইজড ওয়েবসাইট", nameEn: "Customized Website", basePrice: 8000, days: 8 }
+        ],
+        perPageRate: 350,
+        premium3dPercent: 40,
+        addons: [
+          { id: "domain", nameBn: "ডোমেইন ও হোস্টিং সেটআপ", nameEn: "Domain & Hosting Setup", price: 1000, days: 1 },
+          { id: "payment", nameBn: "বিকাশ ও নগদ পেমেন্ট ফ্লো", nameEn: "bKash & Nagad Flow", price: 1500, days: 2 },
+          { id: "admin", nameBn: "অ্যাডমিন কন্টেন্ট ম্যানেজার", nameEn: "Admin Content Manager", price: 1250, days: 2 },
+          { id: "bilingual", nameBn: "বাংলা + ইংরেজি টগল", nameEn: "Bangla + English Toggle", price: 1000, days: 1 }
+        ]
+      };
+
+      let selectedCalcTypeId = "landing";
+      let selectedCalcTier = "standard";
+      let selectedAddonIds = new Set();
+
+      function getPricingConfig() {
+        try {
+          const raw = localStorage.getItem(PRICING_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.types) && Array.isArray(parsed.addons)) {
+              const daysMap = { landing: 3, business: 5, school: 6, ecommerce: 7, customized: 8 };
+              const addonDaysMap = { domain: 1, payment: 2, admin: 2, bilingual: 1 };
+              return {
+                types: parsed.types.map((t) => ({
+                  ...t,
+                  days: t.days || daysMap[t.id] || 5
+                })),
+                perPageRate: Number(parsed.perPageRate) || 350,
+                premium3dPercent: Number(parsed.premium3dPercent ?? 40),
+                addons: parsed.addons.map((a) => ({
+                  ...a,
+                  days: a.days || addonDaysMap[a.id] || 1
+                }))
+              };
+            }
+          }
+        } catch (err) {}
+        return DEFAULT_PRICING_CFG;
+      }
+
+      function renderDynamicPricing() {
+        const cfg = getPricingConfig();
+        const isBn = currentLang === "bn";
+        const typeContainer = document.getElementById("typeOptions");
+        const tierContainer = document.getElementById("tierOptions");
+        const addonContainer = document.getElementById("addonList");
+
+        if (!cfg.types.some((t) => t.id === selectedCalcTypeId) && cfg.types.length > 0) {
+          selectedCalcTypeId = cfg.types[0].id;
+        }
+
+        if (typeContainer) {
+          typeContainer.innerHTML = cfg.types
+            .map((t) => {
+              const label = isBn ? (t.nameBn || t.nameEn) : (t.nameEn || t.nameBn);
+              const isAct = t.id === selectedCalcTypeId;
+              return `<button type="button" class="opt-btn ${isAct ? "active" : ""}" data-type-id="${t.id}">${label} (${formatBDT(t.basePrice)})</button>`;
+            })
+            .join("");
+
+          typeContainer.querySelectorAll(".opt-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedCalcTypeId = btn.getAttribute("data-type-id");
+              renderDynamicPricing();
+            });
+          });
+        }
+
+        if (tierContainer) {
+          const pct = cfg.premium3dPercent;
+          tierContainer.innerHTML = `
+            <button type="button" class="opt-btn ${selectedCalcTier === "standard" ? "active" : ""}" data-tier-key="standard">Standard Clean (+${formatBDT(0)})</button>
+            <button type="button" class="opt-btn ${selectedCalcTier === "3d" ? "active" : ""}" data-tier-key="3d">3D Interactive (+${isBn ? pct.toLocaleString("bn-BD") : pct}%)</button>
+          `;
+          tierContainer.querySelectorAll(".opt-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedCalcTier = btn.getAttribute("data-tier-key");
+              renderDynamicPricing();
+            });
+          });
+        }
+
+        if (addonContainer) {
+          addonContainer.innerHTML = cfg.addons
+            .map((a) => {
+              const label = isBn ? (a.nameBn || a.nameEn) : (a.nameEn || a.nameBn);
+              const checked = selectedAddonIds.has(a.id) ? "checked" : "";
+              return `
+                <label class="addon-item">
+                  <span><input type="checkbox" class="addon-check" data-addon-id="${a.id}" ${checked} /> ${label}</span>
+                  <strong>+${formatBDT(a.price)}</strong>
+                </label>
+              `;
+            })
+            .join("");
+
+          addonContainer.querySelectorAll(".addon-check").forEach((chk) => {
+            chk.addEventListener("change", () => {
+              const id = chk.getAttribute("data-addon-id");
+              if (chk.checked) selectedAddonIds.add(id);
+              else selectedAddonIds.delete(id);
+              updateCalculator();
+            });
+          });
+        }
+
+        updateCalculator();
+      }
+
       const pageRange = document.getElementById("pageRange");
       const pageCountLabel = document.getElementById("pageCountLabel");
-      const addonChecks = document.querySelectorAll(".addon-check");
 
       function updateCalculator() {
-        const activeType = document.querySelector("#typeOptions .opt-btn.active");
-        const activeTier = document.querySelector("#tierOptions .opt-btn.active");
+        const cfg = getPricingConfig();
+        const isBn = currentLang === "bn";
+        const activeType = cfg.types.find((t) => t.id === selectedCalcTypeId) || cfg.types[0];
 
-        const basePrice = Number(activeType.getAttribute("data-price"));
-        const baseDays = Number(activeType.getAttribute("data-days"));
-        const typeName = activeType.getAttribute("data-name");
+        const basePrice = Number(activeType.basePrice || 2500);
+        const baseDays = Number(activeType.days || 3);
+        const typeName = isBn ? (activeType.nameBn || activeType.nameEn) : (activeType.nameEn || activeType.nameBn);
 
-        const tierPrice = Number(activeTier.getAttribute("data-extra"));
-        const tierDays = Number(activeTier.getAttribute("data-days"));
-        const tierName = activeTier.getAttribute("data-tier");
+        const tierPrice = selectedCalcTier === "3d" ? Math.round((basePrice * cfg.premium3dPercent) / 100) : 0;
+        const tierDays = selectedCalcTier === "3d" ? 2 : 0;
+        const tierName = selectedCalcTier === "3d" ? "3D Interactive" : "Standard Clean";
 
         const extraPages = Number(pageRange.value);
-        const pagePrice = extraPages * 350;
+        const pagePrice = extraPages * cfg.perPageRate;
 
         let addonPrice = 0;
         let addonDays = 0;
         const selectedAddons = [];
-        addonChecks.forEach((chk) => {
-          if (chk.checked) {
-            addonPrice += Number(chk.getAttribute("data-price"));
-            addonDays += Number(chk.getAttribute("data-days"));
-            selectedAddons.push(chk.value);
+        cfg.addons.forEach((a) => {
+          if (selectedAddonIds.has(a.id)) {
+            addonPrice += Number(a.price || 0);
+            addonDays += Number(a.days || 1);
+            selectedAddons.push(isBn ? (a.nameBn || a.nameEn) : (a.nameEn || a.nameBn));
           }
         });
 
         const total = basePrice + tierPrice + pagePrice + addonPrice;
         const totalDays = baseDays + tierDays + addonDays + Math.ceil(extraPages / 4);
 
-        pageCountLabel.textContent =
-          currentLang === "bn"
-            ? `${extraPages.toLocaleString("bn-BD")} পেজ`
-            : `${extraPages} ${extraPages === 1 ? "Page" : "Pages"}`;
+        pageCountLabel.textContent = isBn
+          ? `${extraPages.toLocaleString("bn-BD")} পেজ (${formatBDT(pagePrice)})`
+          : `${extraPages} ${extraPages === 1 ? "Page" : "Pages"} (${formatBDT(pagePrice)})`;
 
         document.getElementById("calcTotal").textContent = formatBDT(total);
-        document.getElementById("calcDays").textContent =
-          currentLang === "bn"
-            ? `সম্ভাব্য ডেলিভারি: ${totalDays.toLocaleString("bn-BD")} কার্যদিবস`
-            : `Estimated Delivery: ${totalDays} ${totalDays === 1 ? "day" : "days"}`;
+        document.getElementById("calcDays").textContent = isBn
+          ? `সম্ভাব্য ডেলিভারি: ${totalDays.toLocaleString("bn-BD")} কার্যদিবস`
+          : `Estimated Delivery: ${totalDays} ${totalDays === 1 ? "day" : "days"}`;
 
         const addonSummary = selectedAddons.length ? ` • +${selectedAddons.join(", ")}` : "";
         document.getElementById("calcSummaryText").textContent = `${typeName} • ${tierName} • +${extraPages}p${addonSummary}`;
 
         const summaryLine = `${typeName} (${tierName}, +${extraPages} pages${addonSummary}) - Est. BDT ${total}`;
         document.getElementById("calcOrderBtn").onclick = () => openOrderModal(summaryLine);
+
+        const settings = getAgencySettings();
         document.getElementById("calcWaBtn").href =
-          "https://wa.me/8801700000000?text=" + encodeURIComponent("Code Agency Quote: " + summaryLine);
+          `https://wa.me/${settings.whatsapp}?text=` + encodeURIComponent("Code Agency Quote: " + summaryLine);
       }
 
-      typeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          typeBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          updateCalculator();
-        });
-      });
-
-      tierBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          tierBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          updateCalculator();
-        });
-      });
-
       pageRange.addEventListener("input", updateCalculator);
-      addonChecks.forEach((chk) => chk.addEventListener("change", updateCalculator));
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === PACKAGES_STORAGE_KEY) renderPackages();
+        if (e.key === BANNERS_STORAGE_KEY) renderSlide(0);
+        if (e.key === PRICING_STORAGE_KEY) renderDynamicPricing();
+        if (e.key === SETTINGS_STORAGE_KEY) {
+          applyAgencySettings();
+          updateCalculator();
+        }
+      });
 
       // AI Assistant Drawer
       const aiDrawer = document.getElementById("aiDrawer");
@@ -2580,20 +2816,17 @@
       resizeCanvas();
       renderSlide(0);
       renderPackages();
+      renderDynamicPricing();
+      applyAgencySettings();
       startSlideTimer();
-      updateCalculator();
       drawBg();
     })();
   </script>
 <script type="module">
-  // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
   const firebaseConfig = {
     apiKey: "AIzaSyBuJPEsUyGcaCnq4z9zRaqWhwJhtwqr8sE",
     authDomain: "code-agency2026.firebaseapp.com",
@@ -2605,9 +2838,38 @@
     measurementId: "G-SSZ0L4LK18"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  try { getAnalytics(app); } catch (_) {}
+  const db = getDatabase(app);
+
+  const SYNC_KEYS = {
+    packages: "codeagency_admin_packages_v1",
+    banners: "codeagency_admin_banners_v1",
+    pricing: "codeagency_admin_pricing_v1",
+    settings: "codeagency_admin_settings_v1",
+    demos: "codeagency_admin_demos_v1",
+    orders: "codeagency_admin_orders_v1"
+  };
+
+  window.__syncOrderToFirebase = function (ordersArray) {
+    set(ref(db, "codeAgencySync/orders"), ordersArray).catch((err) => {
+      console.warn("Order sync to Firebase failed:", err);
+    });
+  };
+
+  Object.keys(SYNC_KEYS).forEach((section) => {
+    onValue(ref(db, "codeAgencySync/" + section), (snapshot) => {
+      if (snapshot.exists()) {
+        const val = snapshot.val();
+        const storageKey = SYNC_KEYS[section];
+        localStorage.setItem(storageKey, JSON.stringify(val));
+        window.dispatchEvent(new StorageEvent("storage", {
+          key: storageKey,
+          newValue: JSON.stringify(val)
+        }));
+      }
+    });
+  });
 </script>
 </body>
 </html>
