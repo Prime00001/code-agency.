@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Code Agency Admin | ডেমো ম্যানেজমেন্ট, অর্ডার ও প্রাইসিং প্যানেল</title>
+    <meta name="description" content="Code Agency Admin Panel - Manage website demos, client orders, pricing calculator rates, and agency settings in Bengali and English.">
+
+    <!-- Google Fonts: Hind Siliguri (Bengali) & Plus Jakarta Sans (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bengali: ['"Hind Siliguri"', 'sans-serif'],
+                        english: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Strict Box Model & Zero Horizontal Overflow Guardrails */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        section, header, footer, main, nav, aside, div, article {
+            min-width: 0;
+        }
+
+        :root {
+            --bg-primary: #f4f7fb;
+            --bg-secondary: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.90);
+            --glass-border: rgba(148, 163, 184, 0.28);
+            --card-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.08);
+        }
+
+        html.dark {
+            --bg-primary: #060913;
+            --bg-secondary: #0f1629;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --glass-bg: rgba(15, 22, 41, 0.84);
+            --glass-border: rgba(99, 102, 241, 0.22);
+            --card-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.62);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #22d3ee 55%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-item-active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(34, 211, 238, 0.14));
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #6366f1;
+        }
+
+        html.dark .nav-item-active {
+            color: #ffffff;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-bengali antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- SECURITY LOCK GATE OVERLAY (PROTECTS ADMIN PANEL)         -->
+    <!-- ========================================================= -->
+    <div id="admin-security-gate" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-xl">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 border border-indigo-500/40 shadow-2xl space-y-5 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0A1156] via-indigo-600 to-[#F26522] p-0.5 shadow-lg">
+                <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center text-2xl">
+                    🔒
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-english font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Code Agency Security Lock
+                </span>
+        
+            </div>
+
+            <form id="security-unlock-form" onsubmit="handleAdminUnlock(event)" class="space-y-3.5 text-left">
+                <div>
+                    <label for="admin-pass-input" class="block text-xs font-bold text-slate-300 mb-1.5">অ্যাডমিন পাসওয়ার্ড / PIN</label>
+                    <div class="relative">
+                        <input id="admin-pass-input" type="password" required autocomplete="current-password"
+                            placeholder="পাসওয়ার্ড লিখুন..."
+                            class="w-full px-4 py-3 pr-12 rounded-xl text-sm font-english bg-slate-900/90 text-white border border-slate-600/50 focus:border-indigo-500 focus:outline-none">
+                        <button type="button" onclick="toggleLockPasswordVisibility()" aria-label="Show or Hide Password"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-white px-1.5 py-1">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <div id="security-lock-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+                    ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-cyan-500 to-[#F26522] hover:opacity-95 shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+                    🔓 আনলক করুন (Unlock Panel)
+                </button>
+            </form>
+
+            <div class="pt-2 border-t border-slate-700/50 flex items-center justify-between text-[11px] text-slate-400">
+                <a href="index.html" class="hover:text-cyan-400 transition-colors">← মূল ওয়েবসাইটে ফিরে যান</a>
+                <span class="font-english">SHA-256 Protected</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Subtle Ambient Background Glows -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-28 -left-24 w-80 h-80 bg-indigo-600/15 dark:bg-indigo-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 -right-24 w-80 h-80 bg-cyan-500/15 dark:bg-cyan-500/15 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER BAR                                            -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-x-0 border-t-0">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Left: Mobile Drawer Toggle + Code Agency Logo -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="sidebar-toggle-btn" type="button" aria-label="Toggle Sidebar"
+                    class="lg:hidden p-2 rounded-xl border border-slate-400/25 bg-slate-900/5 dark:bg-white/5 hover:border-indigo-500/50 transition-all active:scale-95 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                <!-- Official Code Agency Logo (Strictly English Brand + 4-Quadrant Emblem) -->
+                <a href="#overview" onclick="switchTab('overview')" class="flex items-center gap-2.5 min-w-0 group focus:outline-none">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 dark:border-white/25 p-1.5 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Code Agency Emblem">
+                            <path d="M47 47H10C10 26.5655 26.5655 10 47 10V47Z" fill="#0A1156"/>
+                            <path d="M10 53H47C47 73.4345 30.4345 90 10 90V53Z" fill="#0A1156"/>
+                            <path d="M53 10H90V47C69.5655 47 53 30.4345 53 10Z" fill="#F26522"/>
+                            <path d="M53 53H90C90 73.4345 73.4345 90 53 90V53Z" fill="#F26522"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-english text-base sm:text-xl font-extrabold tracking-tight whitespace-nowrap leading-none text-[#0A1156] dark:text-white">
+                                Code <span class="text-[#F26522]">Agency</span>
+                            </span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-english font-bold uppercase rounded-md bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                                ADMIN
+                            </span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="header_subtitle">
+                            ডেমো, অর্ডার ও প্রাইসিং কন্ট্রোল সেন্টার
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Right: Quick Add Demo, Bilingual Toggle, Theme Toggle -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <a href="index.html" target="_blank" rel="noopener noreferrer"
+                    class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-slate-400/30 hover:border-cyan-400 transition-all whitespace-nowrap">
+                    <span>🌐</span>
+                    <span data-i18n="view_website_btn">মূল ওয়েবসাইট</span>
+                </a>
+
+                <button type="button" onclick="openDemoModal()"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md shadow-indigo-500/25 transition-all active:scale-95 whitespace-nowrap">
+                    <span>+</span>
+                    <span data-i18n="quick_add_demo">নতুন ডেমো যোগ</span>
+                </button>
+
+                                <button type="button" onclick="lockAdminPanel()" title="Lock Admin Panel"
+                    class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border border-rose-500/35 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all active:scale-95 flex items-center gap-1 whitespace-nowrap">
+                    <span>🔒</span>
+                    <span class="hidden sm:inline">Lock</span>
+                </button>
+
+                <!-- Bengali / English Toggle -->
+                <button id="lang-toggle" type="button" aria-label="Switch Language"
+                    class="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-400/25 bg-slate-900/5 dark:bg-white/5 text-[11px] sm:text-xs font-semibold flex items-center gap-1 hover:border-indigo-500/60 transition-all active:scale-95">
+                    <span id="lang-badge-bn" class="px-1.5 sm:px-2 py-0.5 rounded-lg bg-indigo-600 text-white transition-all">বাংলা</span>
+                    <span id="lang-badge-en" class="px-1.5 sm:px-2 py-0.5 rounded-lg text-slate-500 dark:text-slate-300 font-english transition-all">EN</span>
+                </button>
+
+                <!-- Dark / Light Theme Toggle -->
+                <button id="theme-toggle" type="button" aria-label="Toggle Theme"
+                    class="p-2 rounded-xl border border-slate-400/25 bg-slate-900/5 dark:bg-white/5 hover:border-indigo-500/60 transition-all active:scale-95 text-slate-700 dark:text-slate-200">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN LAYOUT SHELL: SIDEBAR + CONTENT WORKSPACE            -->
+    <!-- ========================================================= -->
+    <div class="relative z-10 max-w-[1600px] mx-auto flex min-h-[calc(100vh-4rem)]">
+
+        <!-- Mobile Backdrop -->
+        <div id="sidebar-backdrop" onclick="closeSidebar()" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="admin-sidebar"
+            class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 shrink-0 glass-panel border-y-0 border-l-0 p-3.5 sm:p-4 flex flex-col justify-between transition-transform duration-250 -translate-x-full lg:translate-x-0 overflow-y-auto">
+            <div class="space-y-1.5">
+                <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="sidebar_menu_label">
+                    মেনু নেভিগেশন
+                </div>
+
+                <button type="button" data-nav="overview" onclick="switchTab('overview')"
+                    class="sidebar-nav-btn nav-item-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left">
+                    <span class="text-base">📊</span>
+                    <span data-i18n="nav_overview">ওভারভিউ ড্যাশবোর্ড</span>
+                </button>
+
+                <button type="button" data-nav="packages" onclick="switchTab('packages')"
+                    class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="flex items-center gap-3">
+                        <span class="text-base">🎁</span>
+                        <span data-i18n="nav_packages">Manage Packages</span>
+                    </span>
+                    <span id="sidebar-package-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-orange-500/15 text-orange-400">0</span>
+                </button>
+
+                <button type="button" data-nav="demos" onclick="switchTab('demos')"
+                    class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="flex items-center gap-3">
+                        <span class="text-base">🖥️</span>
+                        <span data-i18n="nav_demos">ডেমো ম্যানেজমেন্ট</span>
+                    </span>
+                    <span id="sidebar-demo-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-500/15 text-indigo-400">0</span>
+                </button>
+
+                <button type="button" data-nav="banners" onclick="switchTab('banners')"
+                    class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="flex items-center gap-3">
+                        <span class="text-base">🖼️</span>
+                        <span data-i18n="nav_banners">হিরো ব্যানার ম্যানেজার</span>
+                    </span>
+                    <span id="sidebar-banner-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400">0</span>
+                </button>
+
+                <button type="button" data-nav="orders" onclick="switchTab('orders')"
+                    class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="flex items-center gap-3">
+                        <span class="text-base">📦</span>
+                        <span data-i18n="nav_orders">অর্ডার ও কোটেশন</span>
+                    </span>
+                    <span id="sidebar-order-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-cyan-500/15 text-cyan-400">0</span>
+                </button>
+
+                <button type="button" data-nav="pricing" onclick="switchTab('pricing')"
+                    class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="text-base">🧮</span>
+                    <span data-i18n="nav_pricing">প্রাইসিং ও ক্যালকুলেটর</span>
+                </button>
+
+                <button type="button" data-nav="settings" onclick="switchTab('settings')"
+                    class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold transition-all text-left hover:bg-indigo-500/10">
+                    <span class="text-base">⚙️</span>
+                    <span data-i18n="nav_settings">এজেন্সি সেটিংস</span>
+                </button>
+            </div>
+
+            <!-- Bottom Agency Status Box -->
+            <div class="mt-6 p-3.5 rounded-2xl bg-gradient-to-br from-indigo-600/15 via-cyan-500/10 to-purple-500/15 border border-indigo-500/25 space-y-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span data-i18n="sidebar_status">লাইভ স্টোরেজ সক্রিয়</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="sidebar_hint">
+                    আপনার তৈরি প্যাকেজ, ডেমো, অর্ডার ও প্রাইসিং তথ্য ব্রাউজারে স্বয়ংক্রিয়ভাবে সংরক্ষিত হচ্ছে এবং মূল ওয়েবসাইটে লাইভ যুক্ত হচ্ছে।
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 p-3 sm:p-6 lg:p-8 space-y-6 w-full max-w-full overflow-x-hidden">
+
+            <!-- ===================================================== -->
+            <!-- MODULE 1: OVERVIEW / DASHBOARD                        -->
+            <!-- ===================================================== -->
+            <section id="tab-overview" class="admin-tab space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="ov_title">ওভারভিউ ড্যাশবোর্ড</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="ov_subtitle">Code Agency-এর লাইভ ডেমো, ক্লায়েন্ট অর্ডার ও বাজেট সারসংক্ষেপ।</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="switchTab('packages'); openPackageModal();"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 shadow-md transition-all active:scale-95">
+                            + <span data-i18n="pkg_add_btn">নতুন প্যাকেজ যোগ করুন</span>
+                        </button>
+                        <button type="button" onclick="switchTab('demos'); openDemoModal();"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md transition-all active:scale-95">
+                            + <span data-i18n="quick_add_demo">নতুন ডেমো যোগ</span>
+                        </button>
+                        <button type="button" onclick="switchTab('orders')"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-panel hover:border-indigo-400 transition-all">
+                            <span data-i18n="ov_view_orders">সব অর্ডার দেখুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards Grid -->
+                <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-5"></div>
+
+                <!-- Recent Orders + Top Active Demos -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <!-- Recent Orders Table -->
+                    <div class="xl:col-span-7 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-base sm:text-lg font-bold" data-i18n="ov_recent_orders">সাম্প্রতিক ক্লায়েন্ট অর্ডার ও কোটেশন</h2>
+                            <button type="button" onclick="switchTab('orders')" class="text-xs font-bold text-indigo-400 hover:text-cyan-400" data-i18n="ov_see_all">সব দেখুন →</button>
+                        </div>
+                        <div id="ov-recent-orders-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Featured Demos Summary -->
+                    <div class="xl:col-span-5 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-base sm:text-lg font-bold" data-i18n="ov_featured_demos">ফিচার্ড লাইভ ডেমোসমূহ</h2>
+                            <button type="button" onclick="switchTab('demos')" class="text-xs font-bold text-indigo-400 hover:text-cyan-400" data-i18n="ov_manage_demos">ম্যানেজ করুন →</button>
+                        </div>
+                        <div id="ov-featured-demos-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 1B: MANAGE PACKAGES (CONNECTED WITH WEBSITE)   -->
+            <!-- ===================================================== -->
+            <section id="tab-packages" class="admin-tab hidden space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30 mb-1" data-i18n="pkg_badge">
+                            MANAGE PACKAGES • WEBSITE CONNECTED
+                        </span>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="pkg_title">প্যাকেজ ম্যানেজমেন্ট (Manage Packages)</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="pkg_subtitle">
+                            নতুন প্যাকেজ যোগ করুন, এডিট বা ডিলিট করুন, লোকাল স্টোরেজ থেকে থাম্বনেইল ছবি আপলোড করুন এবং ডেমো লিংক যুক্ত বা পরিবর্তন করুন।
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="resetSamplePackages()"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30 hover:border-amber-400 transition-all">
+                            ↻ <span data-i18n="pkg_reset_btn">ডিফল্ট প্যাকেজ</span>
+                        </button>
+                        <button type="button" onclick="openPackageModal()"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 shadow-lg shadow-orange-500/25 transition-all active:scale-95">
+                            + <span data-i18n="pkg_add_btn">নতুন প্যাকেজ যোগ করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Status Filter Bar -->
+                <div class="glass-panel rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8">
+                        <input id="package-search-input" type="text" oninput="renderPackagesSection()"
+                            placeholder="প্যাকেজের নাম, বিবরণ বা ডেমো লিংক দিয়ে খুঁজুন..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="package-status-filter" onchange="renderPackagesSection()"
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="all" data-i18n="filter_all_status">সব স্ট্যাটাস</option>
+                            <option value="active" data-i18n="status_active">Active (লাইভ)</option>
+                            <option value="draft" data-i18n="status_draft">Draft (ড্রাফট)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Packages Grid -->
+                <div id="packages-list-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"></div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 2A: HERO BANNER MANAGER (LOCAL IMAGE UPLOAD)   -->
+            <!-- ===================================================== -->
+            <section id="tab-banners" class="admin-tab hidden space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-1" data-i18n="bnr_badge">
+                            HERO BANNER & LOCAL PHOTO UPLOAD
+                        </span>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="bnr_title">হিরো ব্যানার ম্যানেজার</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="bnr_subtitle">
+                            হোমপেজের হিরো ব্যানার স্লাইড যোগ করুন, এডিট করুন এবং লোকাল স্টোরেজ থেকে ছবি/ব্যানার আপলোড করুন।
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="resetSampleBanners()"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30 hover:border-amber-400 transition-all">
+                            ↻ <span data-i18n="bnr_reset_btn">ডিফল্ট ব্যানার</span>
+                        </button>
+                        <button type="button" onclick="openBannerModal()"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 shadow-lg shadow-orange-500/25 transition-all active:scale-95">
+                            + <span data-i18n="bnr_add_btn">নতুন হিরো ব্যানার যোগ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Filter Bar -->
+                <div class="glass-panel rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8">
+                        <input id="banner-search-input" type="text" oninput="renderBannersSection()"
+                            placeholder="ব্যানারের শিরোনাম বা ট্যাগ দিয়ে খুঁজুন..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="banner-status-filter" onchange="renderBannersSection()"
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="all" data-i18n="filter_all_status">সব স্ট্যাটাস</option>
+                            <option value="active" data-i18n="status_active">Active (লাইভ)</option>
+                            <option value="inactive" data-i18n="status_inactive">Inactive (বন্ধ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Hero Banners Grid -->
+                <div id="banners-list-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"></div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 2: MANAGE DEMO SECTION (REPLACES PRODUCT CATALOG) -->
+            <!-- ===================================================== -->
+            <section id="tab-demos" class="admin-tab hidden space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 mb-1" data-i18n="demo_badge">
+                            PORTFOLIO & DEMO CRUD
+                        </span>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="demo_title">ডেমো ম্যানেজমেন্ট (Manage Demo)</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="demo_subtitle">
+                            ই-কমার্স, স্কুল/প্রতিষ্ঠান, বিজনেস ও কাস্টমাইজড ওয়েবসাইটের ডেমো যুক্ত করুন, থাম্বনেইল আপলোড করুন এবং লাইভ প্রিভিউ দেখুন।
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="resetSampleDemos()"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30 hover:border-amber-400 transition-all">
+                            ↻ <span data-i18n="demo_reset_btn">স্যাম্পল রিসেট</span>
+                        </button>
+                        <button type="button" onclick="openDemoModal()"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+                            + <span data-i18n="demo_add_btn">নতুন ডেমো যোগ করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Category / Status Filter Bar -->
+                <div class="glass-panel rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5 relative">
+                        <input id="demo-search-input" type="text" oninput="renderDemosSection()"
+                            placeholder="ডেমোর নাম বা ফিচার দিয়ে খুঁজুন..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="demo-cat-filter" onchange="renderDemosSection()"
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="all" data-i18n="filter_all_cat">সব ক্যাটাগরি</option>
+                            <option value="ecommerce">E-Commerce / ই-কমার্স</option>
+                            <option value="education">School & Institute / শিক্ষা প্রতিষ্ঠান</option>
+                            <option value="business">Business & Landing / বিজনেস ও ল্যান্ডিং</option>
+                            <option value="customized">Customized Website / কাস্টমাইজড</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <select id="demo-status-filter" onchange="renderDemosSection()"
+                            class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="all" data-i18n="filter_all_status">সব স্ট্যাটাস</option>
+                            <option value="active" data-i18n="status_active">Active (লাইভ)</option>
+                            <option value="draft" data-i18n="status_draft">Draft (ড্রাফট)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Demos Grid -->
+                <div id="demos-list-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"></div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 3: CLIENT ORDERS & QUOTES                      -->
+            <!-- ===================================================== -->
+            <section id="tab-orders" class="admin-tab hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="ord_title">ক্লায়েন্ট অর্ডার ও কোটেশন</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="ord_subtitle">ক্যালকুলেটর বা ওয়েবসাইট থেকে আসা অর্ডার রিকোয়েস্ট ও স্ট্যাটাস পরিচালনা করুন।</p>
+                    </div>
+                    <button type="button" onclick="openNewOrderModal()"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md transition-all active:scale-95 self-start sm:self-auto">
+                        + <span data-i18n="ord_add_btn">নতুন অর্ডার এন্ট্রি</span>
+                    </button>
+                </div>
+
+                <!-- Filter & Search Bar -->
+                <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3">
+                    <input id="order-search-input" type="text" oninput="renderOrdersSection()"
+                        placeholder="ক্লায়েন্টের নাম, ফোন বা প্যাকেজ খুঁজুন..."
+                        class="flex-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    <select id="order-status-filter" onchange="renderOrdersSection()"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        <option value="all" data-i18n="ord_filter_all">সব অর্ডার</option>
+                        <option value="new">New / নতুন</option>
+                        <option value="in_progress">In Progress / চলমান</option>
+                        <option value="completed">Completed / সম্পন্ন</option>
+                        <option value="cancelled">Cancelled / বাতিল</option>
+                    </select>
+                </div>
+
+                <!-- Orders List -->
+                <div id="orders-list-container" class="space-y-3"></div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 4: PRICING & CALCULATOR SETTINGS (50% DISCOUNTED) -->
+            <!-- ===================================================== -->
+            <section id="tab-pricing" class="admin-tab hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-1">
+                            50% DISCOUNTED BDT (৳) RATES
+                        </span>
+                        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="prc_title">প্রাইসিং ও ক্যালকুলেটর সেটিংস</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="prc_subtitle">কস্ট ক্যালকুলেটরের বেস প্রাইস, প্রতি পেজ রেট এবং অ্যাড-অন মূল্য আপডেট করুন।</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="resetPricingToDefault()"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30 hover:border-amber-400 transition-all">
+                            ↻ <span data-i18n="prc_reset">ডিফল্ট রেট</span>
+                        </button>
+                        <button type="button" onclick="savePricingSettings()"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md transition-all active:scale-95">
+                            ✓ <span data-i18n="prc_save">প্রাইসিং সংরক্ষণ করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Package Base Prices & Per-Page Rate -->
+                    <div class="lg:col-span-7 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <h2 class="text-base sm:text-lg font-bold" data-i18n="prc_base_heading">ওয়েবসাইট ক্যাটাগরি বেস প্রাইস (৳)</h2>
+                        <div id="pricing-types-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                        <div class="pt-3 border-t border-slate-400/15 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold mb-1" data-i18n="prc_per_page">অতিরিক্ত প্রতি পেজ রেট (৳)</label>
+                                <input id="prc-per-page-input" type="number" min="50" step="50"
+                                    class="w-full px-3.5 py-2 rounded-xl text-sm font-semibold bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1" data-i18n="prc_3d_multiplier">প্রিমিয়াম ৩ডি টিয়ার বৃদ্ধি (%)</label>
+                                <input id="prc-3d-percent-input" type="number" min="0" max="150" step="5"
+                                    class="w-full px-3.5 py-2 rounded-xl text-sm font-semibold bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add-ons Pricing -->
+                    <div class="lg:col-span-5 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <h2 class="text-base sm:text-lg font-bold" data-i18n="prc_addons_heading">অ্যাড-অন ফিচার মূল্য (৳)</h2>
+                        <div id="pricing-addons-form" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- MODULE 5: AGENCY SETTINGS & BACKUP                    -->
+            <!-- ===================================================== -->
+            <section id="tab-settings" class="admin-tab hidden space-y-5">
+                <div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight" data-i18n="set_title">এজেন্সি সেটিংস ও ব্যাকআপ</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="set_subtitle">Code Agency-এর WhatsApp নম্বর, যোগাযোগের তথ্য এবং JSON ডেটা ব্যাকআপ পরিচালনা করুন।</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <form onsubmit="saveAgencySettings(event)" class="lg:col-span-7 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <h2 class="text-base sm:text-lg font-bold" data-i18n="set_contact_heading">যোগাযোগ ও চ্যাট কনফিগারেশন</h2>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1" data-i18n="set_wa_label">WhatsApp নম্বর (দেশের কোডসহ, '+' ছাড়া)</label>
+                            <input id="set-wa-input" type="text" required
+                                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1" data-i18n="set_email_label">অফিসিয়াল ইমেইল</label>
+                            <input id="set-email-input" type="email" required
+                                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1" data-i18n="set_location_label">অফিস / লোকেশন ট্যাগ</label>
+                            <input id="set-location-input" type="text" required
+                                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        </div>
+
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md transition-all active:scale-95">
+                            ✓ <span data-i18n="set_save_btn">সেটিংস সংরক্ষণ করুন</span>
+                        </button>
+                    </form>
+
+                    <!-- JSON Export / Import Card -->
+                    <div class="lg:col-span-5 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+                        <h2 class="text-base sm:text-lg font-bold" data-i18n="set_backup_heading">ডেটা ব্যাকআপ ও রিস্টোর (JSON)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="set_backup_desc">
+                            সব প্যাকেজ, ডেমো, অর্ডার এবং প্রাইসিং কনফিগারেশন JSON ফাইল হিসেবে ডাউনলোড বা ইমপোর্ট করতে পারেন।
+                        </p>
+
+                        <div class="flex flex-col gap-2.5 pt-1">
+                            <button type="button" onclick="exportBackupJson()"
+                                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-all">
+                                ⬇ <span data-i18n="set_export_btn">JSON ব্যাকআপ ডাউনলোড</span>
+                            </button>
+
+                            <label class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold border border-slate-400/35 hover:border-cyan-400 text-center cursor-pointer transition-all">
+                                ⬆ <span data-i18n="set_import_btn">JSON ব্যাকআপ ইমপোর্ট</span>
+                                <input id="import-json-input" type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Security Lock Password Change Card -->
+                    <form onsubmit="changeAdminPassword(event)" class="lg:col-span-12 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 border border-indigo-500/30">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold">🔒 অ্যাডমিন সিকিউরিটি লক পাসওয়ার্ড পরিবর্তন</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">অ্যাডমিন প্যানেল সুরক্ষিত রাখতে নতুন পাসওয়ার্ড বা PIN সেট করুন।</p>
+                            </div>
+                            <button type="button" onclick="lockAdminPanel()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25">
+                                🔒 এখনই লক করুন
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">বর্তমান পাসওয়ার্ড *</label>
+                                <input id="sec-old-pass" type="password" required placeholder="বর্তমান পাসওয়ার্ড"
+                                    class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">নতুন পাসওয়ার্ড / PIN *</label>
+                                <input id="sec-new-pass" type="password" minlength="4" required placeholder="কমপক্ষে ৪ অক্ষর"
+                                    class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+                                <input id="sec-confirm-pass" type="password" minlength="4" required placeholder="পুনরায় লিখুন"
+                                    class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:opacity-95 shadow-md transition-all active:scale-95">
+                            🔐 পাসওয়ার্ড আপডেট করুন
+                        </button>
+                    </form>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 0: ADD / EDIT PACKAGE MODAL WITH THUMBNAIL & LINK   -->
+    <!-- ========================================================= -->
+    <div id="package-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-orange-500/35 max-h-[92vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+                <h3 id="package-modal-heading" class="text-lg sm:text-2xl font-bold">নতুন প্যাকেজ যোগ করুন</h3>
+                <button type="button" onclick="closePackageEditorModal()" aria-label="Close Package Modal" class="p-2 rounded-xl border border-slate-400/25 hover:bg-rose-500/20 hover:text-rose-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="package-editor-form" onsubmit="savePackageForm(event)" class="space-y-4">
+                <input id="package-edit-id" type="hidden">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_title_bn">প্যাকেজের নাম (বাংলায়) *</label>
+                        <input id="pkg-title-bn" type="text" required placeholder="যেমন: স্মার্ট ই-কমার্স প্যাকেজ"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_title_en">Package Name (English) *</label>
+                        <input id="pkg-title-en" type="text" required placeholder="e.g. Smart E-Commerce Package"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_badge_bn">প্যাকেজ ট্যাগ / ব্যাজ (বাংলায়)</label>
+                        <input id="pkg-badge-bn" type="text" placeholder="যেমন: বেস্ট সেলার"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_badge_en">Package Badge (English)</label>
+                        <input id="pkg-badge-en" type="text" placeholder="e.g. Best Seller"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_price">প্যাকেজ মূল্য (৳) *</label>
+                        <input id="pkg-price" type="number" min="500" step="100" value="4500" required
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_days">ডেলিভারি সময় (দিন) *</label>
+                        <input id="pkg-days" type="number" min="1" max="60" value="5" required
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_status">স্ট্যাটাস</label>
+                        <select id="pkg-status"
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="active">Active (লাইভ)</option>
+                            <option value="draft">Draft (ড্রাফট)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="pm_demo_link">ডেমো লিংক (Demo URL) *</label>
+                    <input id="pkg-demo-link" type="url" required placeholder="https://demo.codeagency.bd/your-package-demo"
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_desc_bn">প্যাকেজ বিবরণ (বাংলায়)</label>
+                        <textarea id="pkg-desc-bn" rows="2" placeholder="প্যাকেজটির বিস্তারিত বিবরণ লিখুন..."
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_desc_en">Package Description (English)</label>
+                        <textarea id="pkg-desc-en" rows="2" placeholder="Describe this package..."
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_features_bn">মূল ফিচারসমূহ (বাংলায়, প্রতি লাইনে একটি)</label>
+                        <textarea id="pkg-features-bn" rows="3" placeholder="মোবাইল রেসপন্সিভ ডিজাইন&#10;বিকাশ ও নগদ পেমেন্ট"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="pm_features_en">Key Features (English, one per line)</label>
+                        <textarea id="pkg-features-en" rows="3" placeholder="Mobile Responsive Design&#10;bKash & Nagad Payment"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Local Thumbnail Image Upload -->
+                <div class="p-3.5 rounded-2xl border border-dashed border-orange-500/45 bg-orange-500/5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold" data-i18n="pm_upload_title">প্যাকেজ থাম্বনেইল ছবি আপলোড (লোকাল স্টোরেজ থেকে JPG / PNG / WebP)</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="pm_upload_hint">ওয়েবসাইটের প্যাকেজ কার্ডে এই থাম্বনেইল ছবিটি দেখাবে।</div>
+                        </div>
+                        <label class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F26522] hover:opacity-95 text-white cursor-pointer self-start sm:self-auto shrink-0">
+                            <span>📁 <span data-i18n="pm_choose_file">ছবি নির্বাচন</span></span>
+                            <input id="package-image-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handlePackageImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="package-upload-preview" class="w-28 h-16 rounded-xl bg-gradient-to-br from-[#0A1156] to-[#F26522] flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0 border border-white/20">
+                            THUMBNAIL
+                        </div>
+                        <button type="button" onclick="clearPackageUploadedImage()" class="text-xs font-semibold text-rose-400 hover:underline">
+                            ছবি মুছুন
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2.5">
+                    <button type="button" onclick="closePackageEditorModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30">
+                        বাতিল
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 shadow-md">
+                        প্যাকেজ সংরক্ষণ করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: ADD / EDIT DEMO MODAL WITH LOCAL IMAGE UPLOAD     -->
+    <!-- ========================================================= -->
+    <div id="demo-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-indigo-500/35 max-h-[92vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+                <h3 id="demo-modal-heading" class="text-lg sm:text-2xl font-bold">নতুন ডেমো যুক্ত করুন</h3>
+                <button type="button" onclick="closeDemoEditorModal()" aria-label="Close Modal" class="p-2 rounded-xl border border-slate-400/25 hover:bg-rose-500/20 hover:text-rose-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="demo-editor-form" onsubmit="saveDemoForm(event)" class="space-y-4">
+                <input id="demo-edit-id" type="hidden">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_title_bn">ডেমোর নাম (বাংলায়) *</label>
+                        <input id="demo-title-bn" type="text" required placeholder="যেমন: স্মার্ট ফ্যাশন ই-কমার্স স্টোর"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_title_en">Demo Title (English) *</label>
+                        <input id="demo-title-en" type="text" required placeholder="e.g. Smart Fashion Storefront"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_category">ক্যাটাগরি / নিশ</label>
+                        <select id="demo-category"
+                            class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="ecommerce">E-Commerce / ই-কমার্স</option>
+                            <option value="education">School & Institute / শিক্ষা</option>
+                            <option value="business">Business & Landing / বিজনেস</option>
+                            <option value="customized">Customized Website / কাস্টমাইজড</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_price">প্যাকেজ মূল্য (৳)</label>
+                        <input id="demo-price" type="number" min="500" step="100" value="6500" required
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_days">ডেলিভারি সময় (দিন)</label>
+                        <input id="demo-days" type="number" min="1" max="60" value="6" required
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_url">লাইভ ডেমো URL / নোট</label>
+                        <input id="demo-url" type="text" placeholder="https://demo.codeagency.bd/store"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="dm_status">স্ট্যাটাস</label>
+                        <select id="demo-status"
+                            class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="active">Active (লাইভ)</option>
+                            <option value="draft">Draft (ড্রাফট)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="dm_desc">সংক্ষিপ্ত বিবরণ ও মূল সুবিধা</label>
+                    <textarea id="demo-desc" rows="2" placeholder="এই ডেমোতে কী কী সুবিধা রয়েছে তা লিখুন..."
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <!-- Local Thumbnail Image Upload (JPG/PNG Data URL + Fallback Preview) -->
+                <div class="p-3.5 rounded-2xl border border-dashed border-indigo-500/40 bg-indigo-500/5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold" data-i18n="dm_upload_title">ডেমো থাম্বনেইল ছবি আপলোড (JPG / PNG)</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="dm_upload_hint">ছবি না দিলে স্বয়ংক্রিয়ভাবে কাস্টম ভেক্টর ব্যানার ব্যবহৃত হবে।</div>
+                        </div>
+                        <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer self-start sm:self-auto shrink-0">
+                            <span>📁 <span data-i18n="dm_choose_file">ছবি নির্বাচন</span></span>
+                            <input id="demo-image-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleDemoImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="demo-upload-preview" class="w-24 h-16 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0 border border-white/20">
+                            PREVIEW
+                        </div>
+                        <button type="button" onclick="clearDemoUploadedImage()" class="text-xs font-semibold text-rose-400 hover:underline">
+                            ছবি মুছুন
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input id="demo-featured" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                    <label for="demo-featured" class="text-xs sm:text-sm font-semibold" data-i18n="dm_featured">ফিচার্ড ডেমো হিসেবে চিহ্নিত করুন</label>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeDemoEditorModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30">
+                        বাতিল
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-md">
+                        সংরক্ষণ করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1B: ADD / EDIT HERO BANNER WITH LOCAL PHOTO UPLOAD  -->
+    <!-- ========================================================= -->
+    <div id="banner-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-amber-500/35 max-h-[92vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+                <h3 id="banner-modal-heading" class="text-lg sm:text-2xl font-bold">নতুন হিরো ব্যানার যোগ করুন</h3>
+                <button type="button" onclick="closeBannerEditorModal()" aria-label="Close Banner Modal" class="p-2 rounded-xl border border-slate-400/25 hover:bg-rose-500/20 hover:text-rose-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="banner-editor-form" onsubmit="saveBannerForm(event)" class="space-y-4">
+                <input id="banner-edit-id" type="hidden">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_badge_bn">ব্যানার ব্যাজ (বাংলায়)</label>
+                        <input id="banner-badge-bn" type="text" placeholder="যেমন: ই-কমার্স ও অনলাইন সেলস সলিউশন"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_badge_en">Banner Badge (English)</label>
+                        <input id="banner-badge-en" type="text" placeholder="e.g. E-Commerce & Online Sales"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_title_bn">মূল শিরোনাম (বাংলায়) *</label>
+                        <input id="banner-title-bn" type="text" required placeholder="যেমন: স্মার্ট ওয়েবসাইটে ব্যবসার গতি বাড়ান"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_title_en">Headline (English) *</label>
+                        <input id="banner-title-en" type="text" required placeholder="e.g. Accelerate Business with Smart Web"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1" data-i18n="bm_desc">ব্যানার বিবরণ</label>
+                    <textarea id="banner-desc" rows="2" placeholder="হিরো ব্যানারের সংক্ষিপ্ত বিবরণ লিখুন..."
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_cta_bn">বাটন টেক্সট (বাংলায়)</label>
+                        <input id="banner-cta-bn" type="text" placeholder="অর্ডার করুন"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_cta_en">Button Text (English)</label>
+                        <input id="banner-cta-en" type="text" placeholder="Order Now"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" data-i18n="bm_status">স্ট্যাটাস</label>
+                        <select id="banner-status"
+                            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                            <option value="active">Active (লাইভ)</option>
+                            <option value="inactive">Inactive (বন্ধ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Local Photo / Banner Image Upload from User Device -->
+                <div class="p-3.5 rounded-2xl border border-dashed border-amber-500/45 bg-amber-500/5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold" data-i18n="bm_upload_title">লোকাল স্টোরেজ থেকে ব্যানার / ছবি আপলোড (JPG / PNG / WebP)</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="bm_upload_hint">আপনার ডিভাইস থেকে ছবি নির্বাচন করুন (সর্বোচ্চ ৩ MB)। না দিলে গ্রেডিয়েন্ট ব্যানার দেখাবে।</div>
+                        </div>
+                        <label class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A1156] hover:bg-indigo-950 text-white cursor-pointer self-start sm:self-auto shrink-0 border border-white/15">
+                            <span>🖼️ <span data-i18n="bm_choose_file">ছবি আপলোড</span></span>
+                            <input id="banner-image-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleBannerImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <div id="banner-upload-preview" class="w-36 h-20 rounded-xl bg-gradient-to-r from-[#0A1156] via-indigo-700 to-[#F26522] flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0 border border-white/20">
+                            HERO BANNER
+                        </div>
+                        <button type="button" onclick="clearBannerUploadedImage()" class="text-xs font-semibold text-rose-400 hover:underline">
+                            ছবি মুছুন
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeBannerEditorModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-400/30">
+                        বাতিল
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 shadow-md">
+                        ব্যানার সংরক্ষণ করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: LIVE DEMO INSPECTOR MODAL                        -->
+    <!-- ========================================================= -->
+    <div id="demo-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-cyan-400/35 max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+                <div>
+                    <span id="dp-cat" class="text-xs font-bold uppercase text-cyan-400">CATEGORY</span>
+                    <h3 id="dp-title" class="text-lg sm:text-2xl font-bold">Demo Title</h3>
+                </div>
+                <button type="button" onclick="closeDemoPreviewModal()" class="p-2 rounded-xl border border-slate-400/25 hover:bg-rose-500/20 hover:text-rose-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="dp-visual" class="rounded-2xl overflow-hidden border border-slate-400/20"></div>
+            <p id="dp-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold pt-1">
+                <span id="dp-price" class="text-indigo-400">৳ ৬,৫০০</span>
+                <span id="dp-days" class="text-emerald-400">৬ দিন</span>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button type="button" onclick="closeDemoPreviewModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white">
+                    বন্ধ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: ADD CLIENT ORDER / QUOTE ENTRY                   -->
+    <!-- ========================================================= -->
+    <div id="new-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-indigo-500/35 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-400/15 pb-3">
+                <h3 class="text-lg font-bold" data-i18n="ord_add_btn">নতুন অর্ডার এন্ট্রি</h3>
+                <button type="button" onclick="closeNewOrderModal()" class="p-1.5 rounded-xl border border-slate-400/25">✕</button>
+            </div>
+            <form onsubmit="createOrderEntry(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">ক্লায়েন্টের নাম *</label>
+                    <input id="no-client" type="text" required placeholder="যেমন: রাকিবুল ইসলাম"
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">মোবাইল / WhatsApp *</label>
+                    <input id="no-phone" type="text" required placeholder="018XXXXXXXX"
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">প্যাকেজ / প্রজেক্ট ধরন *</label>
+                    <input id="no-package" type="text" required placeholder="যেমন: ই-কমার্স স্টোর (৫ পেজ)"
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">বাজেট (৳) *</label>
+                    <input id="no-amount" type="number" min="500" step="100" required value="6500"
+                        class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/70 dark:bg-slate-900/80 border border-slate-400/30 focus:outline-none">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeNewOrderModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-400/30">বাতিল</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500">অর্ডার যোগ করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOAST NOTIFICATION BANNER (NO ALERT())                    -->
+    <!-- ========================================================= -->
+    <div id="toast-banner" class="fixed top-20 right-4 left-4 sm:left-auto sm:max-w-sm z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+        <div class="glass-panel rounded-2xl p-3.5 border border-emerald-500/40 bg-slate-900/95 text-white shadow-2xl flex items-center gap-3">
+            <span class="w-7 h-7 shrink-0 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">✓</span>
+            <p id="toast-text" class="text-xs sm:text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ADMIN PANEL JAVASCRIPT LOGIC (ZERO TODOs, FULL PERSISTENCE) -->
+    <!-- ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEYS = {
+                PACKAGES: 'codeagency_admin_packages_v1',
+                DEMOS: 'codeagency_admin_demos_v1',
+                BANNERS: 'codeagency_admin_banners_v1',
+                ORDERS: 'codeagency_admin_orders_v1',
+                PRICING: 'codeagency_admin_pricing_v1',
+                SETTINGS: 'codeagency_admin_settings_v1'
+            };
+
+            const DEFAULT_PACKAGES = [
+                {
+                    id: 'pkg-starter-1',
+                    titleBn: 'স্টার্টার বিজনেস ল্যান্ডিং প্যাকেজ',
+                    titleEn: 'Starter Business Landing Package',
+                    badgeBn: 'বেস্ট সেলার',
+                    badgeEn: 'Best Seller',
+                    price: 2500,
+                    days: 3,
+                    demoLink: 'https://demo.codeagency.bd/starter-landing',
+                    descBn: 'নতুন ব্যবসা বা সার্ভিসের জন্য দ্রুত লোডিং, মোবাইল-রেসপন্সিভ ও সরাসরি WhatsApp অর্ডার বাটনসহ আধুনিক ল্যান্ডিং পেজ প্যাকেজ।',
+                    descEn: 'Fast-loading, mobile-responsive landing page package with direct WhatsApp inquiry and modern UI for startups and service providers.',
+                    featuresBn: ['মোবাইল-ফার্স্ট রেসপন্সিভ ডিজাইন', 'সরাসরি WhatsApp ও কল বাটন', 'ডার্ক ও লাইট থিম সুইচার', 'ফ্রি বেসিক SEO ও স্পিড অপ্টিমাইজেশন'],
+                    featuresEn: ['Mobile-First Responsive Design', 'Direct WhatsApp & Call Integration', 'Dark & Light Theme Switcher', 'Basic SEO & Speed Optimization'],
+                    imageData: '',
+                    status: 'active'
+                },
+                {
+                    id: 'pkg-ecom-1',
+                    titleBn: 'স্মার্ট ই-কমার্স স্টোর প্যাকেজ',
+                    titleEn: 'Smart E-Commerce Store Package',
+                    badgeBn: 'জনপ্রিয় প্যাকেজ',
+                    badgeEn: 'Popular',
+                    price: 6500,
+                    days: 6,
+                    demoLink: 'https://demo.codeagency.bd/smart-ecommerce',
+                    descBn: 'সম্পূর্ণ অনলাইন শপ প্যাকেজ—যেখানে প্রোডাক্ট গ্যালারি, কার্ট-চেকআউট, বিকাশ/নগদ পেমেন্ট এবং সহজ অ্যাডমিন প্যানেল অন্তর্ভুক্ত।',
+                    descEn: 'Complete online shop package including product showcase, smooth checkout flow, bKash/Nagad support, and an easy admin panel.',
+                    featuresBn: ['আনলিমিটেড প্রোডাক্ট ও ক্যাটাগরি', 'বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি চেকআউট', 'অ্যাডমিন প্যানেল থেকে প্রোডাক্ট ম্যানেজমেন্ট', 'বাংলা ও ইংরেজি দ্বিভাষিক সাপোর্ট'],
+                    featuresEn: ['Unlimited Products & Categories', 'bKash, Nagad & COD Checkout', 'Admin Panel Product Management', 'Bilingual Bengali & English UI'],
+                    imageData: '',
+                    status: 'active'
+                },
+                {
+                    id: 'pkg-edu-1',
+                    titleBn: 'স্কুল ও কোচিং পোর্টাল প্যাকেজ',
+                    titleEn: 'School & Coaching Portal Package',
+                    badgeBn: 'শিক্ষা প্রতিষ্ঠান',
+                    badgeEn: 'Education',
+                    price: 4500,
+                    days: 5,
+                    demoLink: 'https://demo.codeagency.bd/edu-portal',
+                    descBn: 'স্কুল, কলেজ ও কোচিং সেন্টারের জন্য ডিজিটাল নোটিশ বোর্ড, অনলাইন ভর্তি ফর্ম, রেজাল্ট ও শিক্ষক পরিচিতিসহ পরিপূর্ণ পোর্টাল।',
+                    descEn: 'Complete portal for schools, colleges, and coaching centers with digital notice board, online admission form, and faculty showcase.',
+                    featuresBn: ['ডিজিটাল নোটিশ ও রুটিন বোর্ড', 'অনলাইন ভর্তি আবেদন ফর্ম', 'রেজাল্ট ও গ্যালারি সেকশন', 'অ্যাডমিন প্যানেল থেকে সহজ আপডেট'],
+                    featuresEn: ['Digital Notice & Routine Board', 'Online Admission Form', 'Results & Gallery Section', 'Easy Admin Panel Updates'],
+                    imageData: '',
+                    status: 'active'
+                }
+            ];
+
+            const DEFAULT_BANNERS = [
+                {
+                    id: 'bnr-1',
+                    badgeBn: 'ই-কমার্স ও অনলাইন সেলস সলিউশন',
+                    badgeEn: 'E-Commerce & Online Sales',
+                    titleBn: 'সহজ চেকআউট ও পেমেন্টসহ স্মার্ট ই-কমার্স',
+                    titleEn: 'Smart Storefronts with Fast Checkout',
+                    desc: 'ইনবক্সের ঝামেলা কমিয়ে ওয়েবসাইটেই নিন গোছানো অর্ডার। বিকাশ-নগদ পেমেন্ট ও সহজ অ্যাডমিন প্যানেলসহ পূর্ণাঙ্গ স্টোর।',
+                    ctaBn: 'ই-কমার্স অর্ডার করুন',
+                    ctaEn: 'Order Store',
+                    status: 'active',
+                    imageData: '',
+                    gradient: 'from-[#0A1156] via-indigo-700 to-[#F26522]'
+                },
+                {
+                    id: 'bnr-2',
+                    badgeBn: 'থ্রিডি অ্যানিমেটেড কর্পোরেট ওয়েবসাইট',
+                    badgeEn: '3D Corporate & Agency Sites',
+                    titleBn: 'আকর্ষণীয় থ্রিডি ডিজাইনে ব্র্যান্ডের আস্থা বাড়ান',
+                    titleEn: 'Build Instant Trust with Modern 3D UI',
+                    desc: 'প্রথম দেখাতেই ক্লায়েন্টকে মুগ্ধ করার মতো আধুনিক থ্রিডি ইফেক্ট, সুপার ফাস্ট লোডিং ও মোবাইল-রেসপন্সিভ ওয়েবসাইট।',
+                    ctaBn: 'শুরু করুন',
+                    ctaEn: 'Get Started',
+                    status: 'active',
+                    imageData: '',
+                    gradient: 'from-indigo-900 via-cyan-700 to-indigo-600'
+                }
+            ];
+
+            // Default Code Agency Sample Demos (Replace Product Catalog)
+            const DEFAULT_DEMOS = [
+                {
+                    id: 'demo-fcom-1',
+                    titleBn: 'স্মার্ট ফ্যাশন ও লাইফস্টাইল স্টোর',
+                    titleEn: 'Smart Fashion & Lifestyle Store',
+                    category: 'ecommerce',
+                    price: 6500,
+                    days: 6,
+                    status: 'active',
+                    featured: true,
+                    url: 'https://demo.codeagency.bd/fashion-store',
+                    desc: 'সহজ চেকআউট, সাইজ ভ্যারিয়েন্ট, বিকাশ-নগদ পেমেন্ট এবং ইনবক্সের ঝামেলা কমানোর স্মার্ট ই-কমার্স ডেমো।',
+                    imageData: '',
+                    gradient: 'from-indigo-600 to-cyan-500'
+                },
+                {
+                    id: 'demo-edu-1',
+                    titleBn: 'মডার্ন স্কুল ও একাডেমি পোর্টাল',
+                    titleEn: 'Modern School & Academy Portal',
+                    category: 'education',
+                    price: 4500,
+                    days: 5,
+                    status: 'active',
+                    featured: true,
+                    url: 'https://demo.codeagency.bd/school-portal',
+                    desc: 'অনলাইন ভর্তি আবেদন, ডিজিটাল নোটিশ বোর্ড, ক্লাস রুটিন ও রেজাল্ট পোর্টালসহ পূর্ণাঙ্গ শিক্ষা ডেমো।',
+                    imageData: '',
+                    gradient: 'from-emerald-600 to-cyan-500'
+                },
+                {
+                    id: 'demo-biz-1',
+                    titleBn: 'থ্রিডি কর্পোরেট ও এজেন্সি শোকেস',
+                    titleEn: '3D Corporate & Agency Showcase',
+                    category: 'business',
+                    price: 4500,
+                    days: 5,
+                    status: 'active',
+                    featured: true,
+                    url: 'https://demo.codeagency.bd/corporate-3d',
+                    desc: 'ব্র্যান্ডের আস্থা বাড়াতে থ্রিডি ইন্টারঅ্যাক্টিভ কার্ড, সার্ভিস সেকশন ও সরাসরি WhatsApp লিড ফ্লো।',
+                    imageData: '',
+                    gradient: 'from-purple-600 to-indigo-500'
+                },
+                {
+                    id: 'demo-cust-1',
+                    titleBn: 'কাস্টমাইজড ডক্টর ও বুকিং পোর্টাল',
+                    titleEn: 'Customized Clinic & Booking Site',
+                    category: 'customized',
+                    price: 8000,
+                    days: 7,
+                    status: 'draft',
+                    featured: false,
+                    url: 'https://demo.codeagency.bd/custom-booking',
+                    desc: 'বিশেষ চাহিদা অনুযায়ী তৈরি কাস্টমাইজড ওয়েবসাইট ডেমো যেখানে বুকিং ও সার্ভিস লিস্ট সহজে পরিচালনা করা যায়।',
+                    imageData: '',
+                    gradient: 'from-amber-500 to-rose-500'
+                }
+            ];
+
+            // Default Sample Orders / Quotes
+            const DEFAULT_ORDERS = [
+                {
+                    id: 'ORD-1042',
+                    clientName: 'তানভীর আহমেদ',
+                    phone: '01712345678',
+                    packageLabel: 'ই-কমার্স স্টোর • ৫ পেজ • বিকাশ-নগদ',
+                    amount: 8350,
+                    status: 'new',
+                    date: '2026-11-27'
+                },
+                {
+                    id: 'ORD-1041',
+                    clientName: 'নুসরাত জাহান',
+                    phone: '01987654321',
+                    packageLabel: 'স্কুল / প্রতিষ্ঠান পোর্টাল • ৬ পেজ',
+                    amount: 6250,
+                    status: 'in_progress',
+                    date: '2026-11-26'
+                },
+                {
+                    id: 'ORD-1040',
+                    clientName: 'মেহেদী হাসান',
+                    phone: '01611223344',
+                    packageLabel: 'ল্যান্ডিং পেজ • ১ পেজ (প্রিমিয়াম ৩ডি)',
+                    amount: 3500,
+                    status: 'completed',
+                    date: '2026-11-24'
+                }
+            ];
+
+            const DEFAULT_PRICING = {
+                types: [
+                    { id: 'landing', nameBn: 'ল্যান্ডিং পেজ', nameEn: 'Landing Page', basePrice: 2500 },
+                    { id: 'business', nameBn: 'বিজনেস সাইট', nameEn: 'Business Site', basePrice: 4500 },
+                    { id: 'school', nameBn: 'স্কুল / প্রতিষ্ঠান পোর্টাল', nameEn: 'School Portal', basePrice: 4500 },
+                    { id: 'ecommerce', nameBn: 'ই-কমার্স স্টোর', nameEn: 'E-Commerce Store', basePrice: 6500 },
+                    { id: 'customized', nameBn: 'কাস্টমাইজড ওয়েবসাইট', nameEn: 'Customized Website', basePrice: 8000 }
+                ],
+                perPageRate: 350,
+                premium3dPercent: 40,
+                addons: [
+                    { id: 'domain', nameBn: 'ডোমেইন ও হোস্টিং সেটআপ', nameEn: 'Domain & Hosting Setup', price: 1000 },
+                    { id: 'payment', nameBn: 'বিকাশ ও নগদ পেমেন্ট ফ্লো', nameEn: 'bKash & Nagad Flow', price: 1500 },
+                    { id: 'admin', nameBn: 'অ্যাডমিন কন্টেন্ট ম্যানেজার', nameEn: 'Admin Content Manager', price: 1250 },
+                    { id: 'bilingual', nameBn: 'বাংলা + ইংরেজি টগল', nameEn: 'Bangla + English Toggle', price: 1000 }
+                ]
+            };
+
+            const DEFAULT_SETTINGS = {
+                whatsapp: '8801700000000',
+                email: 'hello@codeagency.bd',
+                location: 'ঢাকা, বাংলাদেশ • ২৪/৭ অনলাইন সাপোর্ট'
+            };
+
+            // Admin State
+            const state = {
+                lang: 'bn',
+                activeTab: 'overview',
+                packages: [],
+                demos: [],
+                banners: [],
+                orders: [],
+                pricing: null,
+                settings: null,
+                tempPackageImage: '',
+                tempUploadedImage: '',
+                tempBannerImage: ''
+            };
+
+            const i18n = {
+                bn: {
+                    header_subtitle: 'প্যাকেজ, ব্যানার, ডেমো, অর্ডার ও প্রাইসিং কন্ট্রোল সেন্টার',
+                    view_website_btn: 'মূল ওয়েবসাইট',
+                    quick_add_demo: 'নতুন ডেমো যোগ',
+                    sidebar_menu_label: 'মেনু নেভিগেশন',
+                    nav_overview: 'ওভারভিউ ড্যাশবোর্ড',
+                    nav_packages: 'Manage Packages',
+                    nav_demos: 'ডেমো ম্যানেজমেন্ট',
+                    nav_banners: 'হিরো ব্যানার ম্যানেজার',
+                    nav_orders: 'অর্ডার ও কোটেশন',
+                    nav_pricing: 'প্রাইসিং ও ক্যালকুলেটর',
+                    nav_settings: 'এজেন্সি সেটিংস',
+                    sidebar_status: 'লাইভ স্টোরেজ সক্রিয়',
+                    sidebar_hint: 'আপনার তৈরি প্যাকেজ, ডেমো, অর্ডার ও প্রাইসিং তথ্য ব্রাউজারে স্বয়ংক্রিয়ভাবে সংরক্ষিত হচ্ছে এবং মূল ওয়েবসাইটে লাইভ যুক্ত হচ্ছে।',
+                    ov_title: 'ওভারভিউ ড্যাশবোর্ড',
+                    ov_subtitle: 'Code Agency-এর লাইভ প্যাকেজ, ডেমো, ক্লায়েন্ট অর্ডার ও বাজেট সারসংক্ষেপ।',
+                    ov_view_orders: 'সব অর্ডার দেখুন',
+                    ov_recent_orders: 'সাম্প্রতিক ক্লায়েন্ট অর্ডার ও কোটেশন',
+                    ov_see_all: 'সব দেখুন →',
+                    ov_featured_demos: 'ফিচার্ড লাইভ ডেমোসমূহ',
+                    ov_manage_demos: 'ম্যানেজ করুন →',
+                    pkg_badge: 'MANAGE PACKAGES • WEBSITE CONNECTED',
+                    pkg_title: 'প্যাকেজ ম্যানেজমেন্ট (Manage Packages)',
+                    pkg_subtitle: 'নতুন প্যাকেজ যোগ করুন, এডিট বা ডিলিট করুন, লোকাল স্টোরেজ থেকে থাম্বনেইল ছবি আপলোড করুন এবং ডেমো লিংক যুক্ত বা পরিবর্তন করুন।',
+                    pkg_reset_btn: 'ডিফল্ট প্যাকেজ',
+                    pkg_add_btn: 'নতুন প্যাকেজ যোগ করুন',
+                    pm_title_bn: 'প্যাকেজের নাম (বাংলায়) *',
+                    pm_title_en: 'Package Name (English) *',
+                    pm_badge_bn: 'প্যাকেজ ট্যাগ / ব্যাজ (বাংলায়)',
+                    pm_badge_en: 'Package Badge (English)',
+                    pm_price: 'প্যাকেজ মূল্য (৳) *',
+                    pm_days: 'ডেলিভারি সময় (দিন) *',
+                    pm_status: 'স্ট্যাটাস',
+                    pm_demo_link: 'ডেমো লিংক (Demo URL) *',
+                    pm_desc_bn: 'প্যাকেজ বিবরণ (বাংলায়)',
+                    pm_desc_en: 'Package Description (English)',
+                    pm_features_bn: 'মূল ফিচারসমূহ (বাংলায়, প্রতি লাইনে একটি)',
+                    pm_features_en: 'Key Features (English, one per line)',
+                    pm_upload_title: 'প্যাকেজ থাম্বনেইল ছবি আপলোড (লোকাল স্টোরেজ থেকে JPG / PNG / WebP)',
+                    pm_upload_hint: 'ওয়েবসাইটের প্যাকেজ কার্ডে এই থাম্বনেইল ছবিটি দেখাবে।',
+                    pm_choose_file: 'ছবি নির্বাচন',
+                    bnr_badge: 'HERO BANNER & LOCAL PHOTO UPLOAD',
+                    bnr_title: 'হিরো ব্যানার ম্যানেজার',
+                    bnr_subtitle: 'হোমপেজের হিরো ব্যানার স্লাইড যোগ করুন, এডিট করুন এবং লোকাল স্টোরেজ থেকে ছবি/ব্যানার আপলোড করুন।',
+                    bnr_reset_btn: 'ডিফল্ট ব্যানার',
+                    bnr_add_btn: 'নতুন হিরো ব্যানার যোগ',
+                    status_inactive: 'Inactive (বন্ধ)',
+                    bm_badge_bn: 'ব্যানার ব্যাজ (বাংলায়)',
+                    bm_badge_en: 'Banner Badge (English)',
+                    bm_title_bn: 'মূল শিরোনাম (বাংলায়) *',
+                    bm_title_en: 'Headline (English) *',
+                    bm_desc: 'ব্যানার বিবরণ',
+                    bm_cta_bn: 'বাটন টেক্সট (বাংলায়)',
+                    bm_cta_en: 'Button Text (English)',
+                    bm_status: 'স্ট্যাটাস',
+                    bm_upload_title: 'লোকাল স্টোরেজ থেকে ব্যানার / ছবি আপলোড (JPG / PNG / WebP)',
+                    bm_upload_hint: 'আপনার ডিভাইস থেকে ছবি নির্বাচন করুন (সর্বোচ্চ ৩ MB)। না দিলে গ্রেডিয়েন্ট ব্যানার দেখাবে।',
+                    bm_choose_file: 'ছবি আপলোড',
+                    demo_badge: 'MANAGE DEMO MODULE',
+                    demo_title: 'ডেমো ম্যানেজমেন্ট (Manage Demo)',
+                    demo_subtitle: 'ই-কমার্স, স্কুল/প্রতিষ্ঠান, বিজনেস ও কাস্টমাইজড ওয়েবসাইটের ডেমো যুক্ত করুন, থাম্বনেইল আপলোড করুন এবং লাইভ প্রিভিউ দেখুন।',
+                    demo_reset_btn: 'স্যাম্পল রিসেট',
+                    demo_add_btn: 'নতুন ডেমো যোগ করুন',
+                    filter_all_cat: 'সব ক্যাটাগরি',
+                    filter_all_status: 'সব স্ট্যাটাস',
+                    status_active: 'Active (লাইভ)',
+                    status_draft: 'Draft (ড্রাফট)',
+                    ord_title: 'ক্লায়েন্ট অর্ডার ও কোটেশন',
+                    ord_subtitle: 'ক্যালকুলেটর বা ওয়েবসাইট থেকে আসা অর্ডার রিকোয়েস্ট ও স্ট্যাটাস পরিচালনা করুন।',
+                    ord_add_btn: 'নতুন অর্ডার এন্ট্রি',
+                    ord_filter_all: 'সব অর্ডার',
+                    prc_title: 'প্রাইসিং ও ক্যালকুলেটর সেটিংস',
+                    prc_subtitle: 'কস্ট ক্যালকুলেটরের বেস প্রাইস, প্রতি পেজ রেট এবং অ্যাড-অন মূল্য আপডেট করুন।',
+                    prc_reset: 'ডিফল্ট রেট',
+                    prc_save: 'প্রাইসিং সংরক্ষণ করুন',
+                    prc_base_heading: 'ওয়েবসাইট ক্যাটাগরি বেস প্রাইস (৳)',
+                    prc_per_page: 'অতিরিক্ত প্রতি পেজ রেট (৳)',
+                    prc_3d_multiplier: 'প্রিমিয়াম ৩ডি টিয়ার বৃদ্ধি (%)',
+                    prc_addons_heading: 'অ্যাড-অন ফিচার মূল্য (৳)',
+                    set_title: 'এজেন্সি সেটিংস ও ব্যাকআপ',
+                    set_subtitle: 'Code Agency-এর WhatsApp নম্বর, যোগাযোগের তথ্য এবং JSON ডেটা ব্যাকআপ পরিচালনা করুন।',
+                    set_contact_heading: 'যোগাযোগ ও চ্যাট কনফিগারেশন',
+                    set_wa_label: "WhatsApp নম্বর (দেশের কোডসহ, '+' ছাড়া)",
+                    set_email_label: 'অফিসিয়াল ইমেইল',
+                    set_location_label: 'অফিস / লোকেশন ট্যাগ',
+                    set_save_btn: 'সেটিংস সংরক্ষণ করুন',
+                    set_backup_heading: 'ডেটা ব্যাকআপ ও রিস্টোর (JSON)',
+                    set_backup_desc: 'সব প্যাকেজ, ডেমো, অর্ডার এবং প্রাইসিং কনফিগারেশন JSON ফাইল হিসেবে ডাউনলোড বা ইমপোর্ট করতে পারেন।',
+                    set_export_btn: 'JSON ব্যাকআপ ডাউনলোড',
+                    set_import_btn: 'JSON ব্যাকআপ ইমপোর্ট',
+                    dm_title_bn: 'ডেমোর নাম (বাংলায়) *',
+                    dm_title_en: 'Demo Title (English) *',
+                    dm_category: 'ক্যাটাগরি / নিশ',
+                    dm_price: 'প্যাকেজ মূল্য (৳)',
+                    dm_days: 'ডেলিভারি সময় (দিন)',
+                    dm_url: 'লাইভ ডেমো URL / নোট',
+                    dm_status: 'স্ট্যাটাস',
+                    dm_desc: 'সংক্ষিপ্ত বিবরণ ও মূল সুবিধা',
+                    dm_upload_title: 'ডেমো থাম্বনেইল ছবি আপলোড (JPG / PNG)',
+                    dm_upload_hint: 'ছবি না দিলে স্বয়ংক্রিয়ভাবে কাস্টম ভেক্টর ব্যানার ব্যবহৃত হবে।',
+                    dm_choose_file: 'ছবি নির্বাচন',
+                    dm_featured: 'ফিচার্ড ডেমো হিসেবে চিহ্নিত করুন'
+                },
+                en: {
+                    header_subtitle: 'Packages, Banners, Demos, Orders & Pricing Control Center',
+                    view_website_btn: 'Main Website',
+                    quick_add_demo: 'Add New Demo',
+                    sidebar_menu_label: 'Menu Navigation',
+                    nav_overview: 'Overview Dashboard',
+                    nav_packages: 'Manage Packages',
+                    nav_demos: 'Manage Demo',
+                    nav_banners: 'Hero Banner Manager',
+                    nav_orders: 'Orders & Quotes',
+                    nav_pricing: 'Pricing & Calculator',
+                    nav_settings: 'Agency Settings',
+                    sidebar_status: 'Website Sync Active',
+                    sidebar_hint: 'Your packages, demos, orders, and pricing rates are saved automatically and synced live with the main website.',
+                    ov_title: 'Overview Dashboard',
+                    ov_subtitle: 'Live summary of Code Agency packages, demos, client orders, and quoted revenue.',
+                    ov_view_orders: 'View All Orders',
+                    ov_recent_orders: 'Recent Client Orders & Quotes',
+                    ov_see_all: 'See All →',
+                    ov_featured_demos: 'Featured Live Demos',
+                    ov_manage_demos: 'Manage Demos →',
+                    pkg_badge: 'MANAGE PACKAGES • WEBSITE CONNECTED',
+                    pkg_title: 'Manage Packages',
+                    pkg_subtitle: 'Add, edit, or delete packages, upload thumbnail photos from local storage, and upload or edit package demo links.',
+                    pkg_reset_btn: 'Reset Packages',
+                    pkg_add_btn: 'Add New Package',
+                    pm_title_bn: 'Package Name (Bengali) *',
+                    pm_title_en: 'Package Name (English) *',
+                    pm_badge_bn: 'Package Tag / Badge (Bengali)',
+                    pm_badge_en: 'Package Badge (English)',
+                    pm_price: 'Package Price (৳) *',
+                    pm_days: 'Delivery Days *',
+                    pm_status: 'Status',
+                    pm_demo_link: 'Demo Link (Demo URL) *',
+                    pm_desc_bn: 'Package Description (Bengali)',
+                    pm_desc_en: 'Package Description (English)',
+                    pm_features_bn: 'Key Features (Bengali, one per line)',
+                    pm_features_en: 'Key Features (English, one per line)',
+                    pm_upload_title: 'Upload Package Thumbnail Photo (from Local Storage JPG / PNG / WebP)',
+                    pm_upload_hint: 'This thumbnail photo will appear on the package card on the main website.',
+                    pm_choose_file: 'Choose Photo',
+                    bnr_badge: 'HERO BANNER & LOCAL PHOTO UPLOAD',
+                    bnr_title: 'Hero Banner Manager',
+                    bnr_subtitle: 'Add, edit, reorder, toggle, and upload banner photos directly from local storage.',
+                    bnr_reset_btn: 'Reset Banners',
+                    bnr_add_btn: 'Add Hero Banner',
+                    status_inactive: 'Inactive',
+                    bm_badge_bn: 'Banner Badge (Bengali)',
+                    bm_badge_en: 'Banner Badge (English)',
+                    bm_title_bn: 'Headline (Bengali) *',
+                    bm_title_en: 'Headline (English) *',
+                    bm_desc: 'Banner Description',
+                    bm_cta_bn: 'CTA Button (Bengali)',
+                    bm_cta_en: 'CTA Button (English)',
+                    bm_status: 'Status',
+                    bm_upload_title: 'Upload Banner / Photo from Local Storage (JPG / PNG / WebP)',
+                    bm_upload_hint: 'Pick an image from your device (up to 3MB). Uses a brand gradient fallback if none is uploaded.',
+                    bm_choose_file: 'Upload Photo',
+                    demo_badge: 'MANAGE DEMO MODULE',
+                    demo_title: 'Manage Demo',
+                    demo_subtitle: 'Add, edit, upload thumbnails, preview, and publish Code Agency website demos across niches.',
+                    demo_reset_btn: 'Reset Samples',
+                    demo_add_btn: 'Add New Demo',
+                    filter_all_cat: 'All Categories',
+                    filter_all_status: 'All Statuses',
+                    status_active: 'Active (Live)',
+                    status_draft: 'Draft',
+                    ord_title: 'Client Orders & Quotes',
+                    ord_subtitle: 'Track incoming website inquiries, calculator quotes, and order statuses.',
+                    ord_add_btn: 'New Order Entry',
+                    ord_filter_all: 'All Orders',
+                    prc_title: 'Pricing & Calculator Settings',
+                    prc_subtitle: 'Customize 50%-discounted base rates, per-page charges, and add-on prices.',
+                    prc_reset: 'Reset Rates',
+                    prc_save: 'Save Pricing',
+                    prc_base_heading: 'Website Category Base Prices (BDT ৳)',
+                    prc_per_page: 'Extra Per-Page Rate (৳)',
+                    prc_3d_multiplier: 'Premium 3D Tier Increase (%)',
+                    prc_addons_heading: 'Smart Add-On Prices (৳)',
+                    set_title: 'Agency Settings & Backup',
+                    set_subtitle: 'Configure Code Agency WhatsApp contact, email, and JSON backup/restore.',
+                    set_contact_heading: 'Contact & Chat Configuration',
+                    set_wa_label: "WhatsApp Number (Country code, no '+')",
+                    set_email_label: 'Official Email',
+                    set_location_label: 'Office / Location Tag',
+                    set_save_btn: 'Save Settings',
+                    set_backup_heading: 'Data Backup & Restore (JSON)',
+                    set_backup_desc: 'Export or import all packages, demos, client orders, and pricing configurations as a JSON file.',
+                    set_export_btn: 'Download JSON Backup',
+                    set_import_btn: 'Import JSON Backup',
+                    dm_title_bn: 'Demo Title (Bengali) *',
+                    dm_title_en: 'Demo Title (English) *',
+                    dm_category: 'Category / Niche',
+                    dm_price: 'Package Price (৳)',
+                    dm_days: 'Delivery Days',
+                    dm_url: 'Live Demo URL / Notes',
+                    dm_status: 'Status',
+                    dm_desc: 'Description & Key Highlights',
+                    dm_upload_title: 'Upload Demo Thumbnail (JPG / PNG)',
+                    dm_upload_hint: 'Falls back to a crisp built-in vector banner if no image is uploaded.',
+                    dm_choose_file: 'Choose Image',
+                    dm_featured: 'Mark as Featured Demo'
+                }
+            };
+
+            function formatNum(n) {
+                const str = Number(n || 0).toLocaleString('en-US');
+                if (state.lang === 'en') return str;
+                const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+                return str.replace(/\d/g, d => bnDigits[d]);
+            }
+
+            function showToast(msg) {
+                const banner = document.getElementById('toast-banner');
+                const text = document.getElementById('toast-text');
+                if (!banner || !text) return;
+                text.textContent = msg;
+                banner.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+                banner.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(window.__adminToastTimer);
+                window.__adminToastTimer = setTimeout(() => {
+                    banner.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+                    banner.classList.remove('opacity-100', 'translate-y-0');
+                }, 3200);
+            }
+
+            // Load / Save LocalStorage Safely
+            function loadData() {
+                try {
+                    const savedPackages = localStorage.getItem(STORAGE_KEYS.PACKAGES);
+                    if (savedPackages) {
+                        state.packages = JSON.parse(savedPackages);
+                    } else {
+                        state.packages = structuredClone(DEFAULT_PACKAGES);
+                        localStorage.setItem(STORAGE_KEYS.PACKAGES, JSON.stringify(state.packages));
+                    }
+
+                    const savedDemos = localStorage.getItem(STORAGE_KEYS.DEMOS);
+                    state.demos = savedDemos ? JSON.parse(savedDemos) : structuredClone(DEFAULT_DEMOS);
+
+                    const savedBanners = localStorage.getItem(STORAGE_KEYS.BANNERS);
+                    state.banners = savedBanners ? JSON.parse(savedBanners) : structuredClone(DEFAULT_BANNERS);
+
+                    const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+                    state.orders = savedOrders ? JSON.parse(savedOrders) : structuredClone(DEFAULT_ORDERS);
+
+                    const savedPricing = localStorage.getItem(STORAGE_KEYS.PRICING);
+                    state.pricing = savedPricing ? JSON.parse(savedPricing) : structuredClone(DEFAULT_PRICING);
+
+                    const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                    state.settings = savedSettings ? JSON.parse(savedSettings) : structuredClone(DEFAULT_SETTINGS);
+                } catch (err) {
+                    state.packages = structuredClone(DEFAULT_PACKAGES);
+                    state.demos = structuredClone(DEFAULT_DEMOS);
+                    state.banners = structuredClone(DEFAULT_BANNERS);
+                    state.orders = structuredClone(DEFAULT_ORDERS);
+                    state.pricing = structuredClone(DEFAULT_PRICING);
+                    state.settings = structuredClone(DEFAULT_SETTINGS);
+                }
+            }
+
+            function persistPackages() {
+                localStorage.setItem(STORAGE_KEYS.PACKAGES, JSON.stringify(state.packages));
+                updateSidebarCounters();
+            }
+
+            function persistDemos() {
+                localStorage.setItem(STORAGE_KEYS.DEMOS, JSON.stringify(state.demos));
+                updateSidebarCounters();
+            }
+
+            function persistBanners() {
+                localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(state.banners));
+                updateSidebarCounters();
+            }
+
+            function persistOrders() {
+                localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+                updateSidebarCounters();
+            }
+
+            function persistPricing() {
+                localStorage.setItem(STORAGE_KEYS.PRICING, JSON.stringify(state.pricing));
+            }
+
+            function persistSettings() {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+            }
+
+            function updateSidebarCounters() {
+                const pBadge = document.getElementById('sidebar-package-count');
+                const dBadge = document.getElementById('sidebar-demo-count');
+                const bBadge = document.getElementById('sidebar-banner-count');
+                const oBadge = document.getElementById('sidebar-order-count');
+                if (pBadge) pBadge.textContent = formatNum(state.packages.length);
+                if (dBadge) dBadge.textContent = formatNum(state.demos.length);
+                if (bBadge) bBadge.textContent = formatNum(state.banners.length);
+                if (oBadge) oBadge.textContent = formatNum(state.orders.length);
+            }
+
+            function getCategoryLabel(cat) {
+                const map = {
+                    ecommerce: { bn: 'ই-কমার্স স্টোর', en: 'E-Commerce' },
+                    education: { bn: 'স্কুল / প্রতিষ্ঠান', en: 'School & Institute' },
+                    business: { bn: 'বিজনেস ও ল্যান্ডিং', en: 'Business & Landing' },
+                    customized: { bn: 'কাস্টমাইজড ওয়েবসাইট', en: 'Customized Website' }
+                };
+                return (map[cat] && map[cat][state.lang]) || cat;
+            }
+
+            function getOrderStatusBadge(status) {
+                const map = {
+                    new: { bn: 'নতুন', en: 'New', cls: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' },
+                    in_progress: { bn: 'চলমান', en: 'In Progress', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                    completed: { bn: 'সম্পন্ন', en: 'Completed', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                    cancelled: { bn: 'বাতিল', en: 'Cancelled', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' }
+                };
+                return map[status] || map.new;
+            }
+
+            // Tab Navigation
+            window.switchTab = function (tabName) {
+                state.activeTab = tabName;
+                document.querySelectorAll('.admin-tab').forEach(sec => {
+                    sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+                });
+
+                document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+                    const isActive = btn.getAttribute('data-nav') === tabName;
+                    btn.classList.toggle('nav-item-active', isActive);
+                });
+
+                window.closeSidebar();
+                renderAllModules();
+            };
+
+            window.closeSidebar = function () {
+                const sb = document.getElementById('admin-sidebar');
+                const bd = document.getElementById('sidebar-backdrop');
+                if (sb) sb.classList.add('-translate-x-full');
+                if (bd) bd.classList.add('hidden');
+            };
+
+            function openSidebar() {
+                const sb = document.getElementById('admin-sidebar');
+                const bd = document.getElementById('sidebar-backdrop');
+                if (sb) sb.classList.remove('-translate-x-full');
+                if (bd) bd.classList.remove('hidden');
+            }
+
+            // =====================================================
+            // RENDER OVERVIEW DASHBOARD
+            // =====================================================
+            function renderOverview() {
+                const kpiGrid = document.getElementById('kpi-grid');
+                const recentOrdersList = document.getElementById('ov-recent-orders-list');
+                const featuredDemosList = document.getElementById('ov-featured-demos-list');
+                const l = state.lang;
+
+                const totalRevenue = state.orders
+                    .filter(o => o.status !== 'cancelled')
+                    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
+
+                if (kpiGrid) {
+                    const kpis = [
+                        {
+                            label: l === 'bn' ? 'মোট প্যাকেজ' : 'Total Packages',
+                            value: formatNum(state.packages.length),
+                            sub: l === 'bn' ? 'মূল ওয়েবসাইটে লাইভ যুক্ত' : 'Synced with main website',
+                            accent: 'text-orange-400'
+                        },
+                        {
+                            label: l === 'bn' ? 'সক্রিয় ডেমো' : 'Active Demos',
+                            value: formatNum(state.demos.filter(d => d.status === 'active').length),
+                            sub: l === 'bn' ? `মোট ${formatNum(state.demos.length)} টি ডেমো` : `Out of ${state.demos.length} demos`,
+                            accent: 'text-indigo-400'
+                        },
+                        {
+                            label: l === 'bn' ? 'মোট অর্ডার' : 'Total Orders',
+                            value: formatNum(state.orders.length),
+                            sub: l === 'bn' ? 'ক্লায়েন্ট অর্ডার ও কোটেশন' : 'Client orders & quotes',
+                            accent: 'text-cyan-400'
+                        },
+                        {
+                            label: l === 'bn' ? 'কোটেশন ভ্যালু' : 'Quoted Value',
+                            value: `৳ ${formatNum(totalRevenue)}`,
+                            sub: l === 'bn' ? 'সক্রিয় অর্ডার থেকে' : 'From active orders',
+                            accent: 'text-emerald-400'
+                        }
+                    ];
+                    kpiGrid.innerHTML = kpis.map(k => `
+                        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-1.5">
+                            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${k.label}</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold ${k.accent}">${k.value}</div>
+                            <div class="text-[11px] text-slate-400">${k.sub}</div>
+                        </div>
+                    `).join('');
+                }
+
+                if (recentOrdersList) {
+                    recentOrdersList.innerHTML = state.orders.slice(0, 4).map(o => {
+                        const badge = getOrderStatusBadge(o.status);
+                        return `
+                            <div class="p-3 rounded-xl border border-slate-400/15 bg-white/40 dark:bg-slate-900/50 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs sm:text-sm truncate">${o.clientName}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge.cls}">${badge[l]}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 truncate">${o.packageLabel}</div>
+                                </div>
+                                <span class="font-extrabold text-xs sm:text-sm text-emerald-400 shrink-0">৳ ${formatNum(o.amount)}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (featuredDemosList) {
+                    featuredDemosList.innerHTML = state.demos.slice(0, 4).map(d => `
+                        <div class="p-3 rounded-xl border border-slate-400/15 bg-white/40 dark:bg-slate-900/50 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs sm:text-sm truncate">${l === 'bn' ? d.titleBn : d.titleEn}</div>
+                                <div class="text-[11px] text-cyan-400">${getCategoryLabel(d.category)}</div>
+                            </div>
+                            <span class="font-extrabold text-xs sm:text-sm text-indigo-400 shrink-0">৳ ${formatNum(d.price)}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // =====================================================
+            // RENDER MANAGE PACKAGES (LOCAL THUMBNAIL + DEMO LINK)
+            // =====================================================
+            function renderPackageThumbnailHtml(pkg) {
+                if (pkg.imageData) {
+                    return `
+                        <div class="h-44 w-full relative overflow-hidden bg-slate-950">
+                            <img src="${pkg.imageData}" alt="${pkg.titleEn}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/60 text-white border border-white/15">
+                                ${state.lang === 'bn' ? (pkg.badgeBn || 'প্যাকেজ') : (pkg.badgeEn || 'Package')}
+                            </span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="h-44 w-full bg-gradient-to-br from-[#0A1156] via-indigo-800 to-[#F26522] p-4 flex flex-col justify-between text-white">
+                        <span class="self-start px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/30">
+                            ${state.lang === 'bn' ? (pkg.badgeBn || 'প্যাকেজ') : (pkg.badgeEn || 'Package')}
+                        </span>
+                        <div class="font-english text-xs font-bold opacity-90 truncate">${pkg.titleEn}</div>
+                    </div>
+                `;
+            }
+
+            window.renderPackagesSection = function () {
+                const grid = document.getElementById('packages-list-grid');
+                if (!grid) return;
+
+                const q = (document.getElementById('package-search-input')?.value || '').trim().toLowerCase();
+                const status = document.getElementById('package-status-filter')?.value || 'all';
+                const l = state.lang;
+
+                const filtered = state.packages.filter(p => {
+                    const matchStatus = status === 'all' || p.status === status;
+                    const hay = `${p.titleBn} ${p.titleEn} ${p.descBn} ${p.descEn} ${p.demoLink}`.toLowerCase();
+                    const matchQ = !q || hay.includes(q);
+                    return matchStatus && matchQ;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full glass-panel rounded-2xl p-8 text-center space-y-2">
+                            <div class="text-3xl">🎁</div>
+                            <div class="font-bold text-base">${l === 'bn' ? 'কোনো প্যাকেজ পাওয়া যায়নি' : 'No packages found'}</div>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                                ${l === 'bn' ? 'নতুন প্যাকেজ যোগ করুন বা ফিল্টার পরিবর্তন করুন।' : 'Add a new package or adjust your filter.'}
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(pkg => {
+                    const title = l === 'bn' ? (pkg.titleBn || pkg.titleEn) : (pkg.titleEn || pkg.titleBn);
+                    const subTitle = l === 'bn' ? pkg.titleEn : pkg.titleBn;
+                    const desc = l === 'bn' ? (pkg.descBn || pkg.descEn || '') : (pkg.descEn || pkg.descBn || '');
+                    const isActive = pkg.status === 'active';
+                    const safeUrl = /^https?:\/\//i.test(pkg.demoLink || '') ? pkg.demoLink : 'https://' + (pkg.demoLink || '');
+
+                    return `
+                        <article class="glass-panel rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-400/20 hover:border-orange-500/50 flex flex-col justify-between transition-all">
+                            <div>
+                                ${renderPackageThumbnailHtml(pkg)}
+                                <div class="p-4 sm:p-5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-extrabold text-sm text-orange-400">৳ ${formatNum(pkg.price)}</span>
+                                        <button type="button" onclick="togglePackageStatus('${pkg.id}')"
+                                            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}">
+                                            ${isActive ? '● Active' : '○ Draft'}
+                                        </button>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-base sm:text-lg font-bold leading-snug">${title}</h3>
+                                        <div class="text-[11px] text-slate-400 font-english truncate">${subTitle}</div>
+                                    </div>
+
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                                        ${desc}
+                                    </p>
+
+                                    <div class="pt-1 text-xs font-semibold text-cyan-400 truncate">
+                                        🔗 <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">${pkg.demoLink || ''}</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="openPackageModal('${pkg.id}')"
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#F26522] to-amber-500 hover:opacity-95 transition-all">
+                                    ${l === 'bn' ? 'এডিট / লিংক আপডেট' : 'Edit / Update Link'}
+                                </button>
+                                <button type="button" onclick="deletePackage('${pkg.id}')" title="Delete Package"
+                                    class="py-2 px-3 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/15 transition-all">
+                                    ${l === 'bn' ? 'ডিলিট' : 'Delete'}
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            };
+
+            window.openPackageModal = function (editId = '') {
+                const modal = document.getElementById('package-editor-modal');
+                const heading = document.getElementById('package-modal-heading');
+                const preview = document.getElementById('package-upload-preview');
+                const l = state.lang;
+
+                document.getElementById('package-editor-form').reset();
+                document.getElementById('package-edit-id').value = '';
+                state.tempPackageImage = '';
+
+                if (editId) {
+                    const found = state.packages.find(p => p.id === editId);
+                    if (found) {
+                        heading.textContent = l === 'bn' ? 'প্যাকেজ এডিট করুন' : 'Edit Package';
+                        document.getElementById('package-edit-id').value = found.id;
+                        document.getElementById('pkg-title-bn').value = found.titleBn || '';
+                        document.getElementById('pkg-title-en').value = found.titleEn || '';
+                        document.getElementById('pkg-badge-bn').value = found.badgeBn || '';
+                        document.getElementById('pkg-badge-en').value = found.badgeEn || '';
+                        document.getElementById('pkg-price').value = found.price || 4500;
+                        document.getElementById('pkg-days').value = found.days || 5;
+                        document.getElementById('pkg-status').value = found.status || 'active';
+                        document.getElementById('pkg-demo-link').value = found.demoLink || '';
+                        document.getElementById('pkg-desc-bn').value = found.descBn || '';
+                        document.getElementById('pkg-desc-en').value = found.descEn || '';
+                        document.getElementById('pkg-features-bn').value = Array.isArray(found.featuresBn) ? found.featuresBn.join('\n') : '';
+                        document.getElementById('pkg-features-en').value = Array.isArray(found.featuresEn) ? found.featuresEn.join('\n') : '';
+                        state.tempPackageImage = found.imageData || '';
+                    }
+                } else {
+                    heading.textContent = l === 'bn' ? 'নতুন প্যাকেজ যোগ করুন' : 'Add New Package';
+                }
+
+                updateUploadPreviewBox(preview, state.tempPackageImage);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closePackageEditorModal = function () {
+                const modal = document.getElementById('package-editor-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            window.handlePackageImageUpload = function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast(state.lang === 'bn' ? '৩ MB-এর ছোট ছবি নির্বাচন করুন।' : 'Please select an image under 3MB.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    state.tempPackageImage = ev.target.result;
+                    updateUploadPreviewBox(document.getElementById('package-upload-preview'), state.tempPackageImage);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.clearPackageUploadedImage = function () {
+                state.tempPackageImage = '';
+                const input = document.getElementById('package-image-file');
+                if (input) input.value = '';
+                updateUploadPreviewBox(document.getElementById('package-upload-preview'), '');
+            };
+
+            window.savePackageForm = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('package-edit-id').value;
+                const titleBn = document.getElementById('pkg-title-bn').value.trim();
+                const titleEn = document.getElementById('pkg-title-en').value.trim();
+                const badgeBn = document.getElementById('pkg-badge-bn').value.trim();
+                const badgeEn = document.getElementById('pkg-badge-en').value.trim();
+                const price = parseInt(document.getElementById('pkg-price').value, 10) || 4500;
+                const days = parseInt(document.getElementById('pkg-days').value, 10) || 5;
+                const status = document.getElementById('pkg-status').value;
+                const demoLink = document.getElementById('pkg-demo-link').value.trim();
+                const descBn = document.getElementById('pkg-desc-bn').value.trim();
+                const descEn = document.getElementById('pkg-desc-en').value.trim();
+                const featuresBn = document.getElementById('pkg-features-bn').value.split('\n').map(s => s.trim()).filter(Boolean);
+                const featuresEn = document.getElementById('pkg-features-en').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+                if (editId) {
+                    const idx = state.packages.findIndex(p => p.id === editId);
+                    if (idx !== -1) {
+                        state.packages[idx] = {
+                            ...state.packages[idx],
+                            titleBn,
+                            titleEn,
+                            badgeBn: badgeBn || 'প্যাকেজ',
+                            badgeEn: badgeEn || 'Package',
+                            price,
+                            days,
+                            status,
+                            demoLink,
+                            descBn,
+                            descEn,
+                            featuresBn,
+                            featuresEn,
+                            imageData: state.tempPackageImage
+                        };
+                    }
+                    showToast(state.lang === 'bn' ? 'প্যাকেজ সফলভাবে আপডেট হয়েছে!' : 'Package updated successfully!');
+                } else {
+                    state.packages.unshift({
+                        id: `pkg-${Date.now()}`,
+                        titleBn,
+                        titleEn,
+                        badgeBn: badgeBn || 'নতুন প্যাকেজ',
+                        badgeEn: badgeEn || 'New Package',
+                        price,
+                        days,
+                        status,
+                        demoLink,
+                        descBn,
+                        descEn,
+                        featuresBn,
+                        featuresEn,
+                        imageData: state.tempPackageImage
+                    });
+                    showToast(state.lang === 'bn' ? 'নতুন প্যাকেজ যোগ করা হয়েছে এবং ওয়েবসাইটে যুক্ত হয়েছে!' : 'New package added and synced to website!');
+                }
+
+                persistPackages();
+                closePackageEditorModal();
+                renderAllModules();
+            };
+
+            window.togglePackageStatus = function (id) {
+                const pkg = state.packages.find(p => p.id === id);
+                if (!pkg) return;
+                pkg.status = pkg.status === 'active' ? 'draft' : 'active';
+                persistPackages();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'প্যাকেজ স্ট্যাটাস পরিবর্তন হয়েছে।' : 'Package status updated.');
+            };
+
+            window.deletePackage = function (id) {
+                state.packages = state.packages.filter(p => p.id !== id);
+                persistPackages();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'প্যাকেজ ডিলিট করা হয়েছে।' : 'Package deleted.');
+            };
+
+            window.resetSamplePackages = function () {
+                state.packages = structuredClone(DEFAULT_PACKAGES);
+                persistPackages();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'ডিফল্ট প্যাকেজ রিসেট করা হয়েছে!' : 'Default packages restored!');
+            };
+
+            // =====================================================
+            // RENDER HERO BANNER MANAGER (LOCAL IMAGE UPLOAD & CRUD)
+            // =====================================================
+            function renderBannerPreviewHtml(banner) {
+                if (banner.imageData) {
+                    return `
+                        <div class="h-40 w-full relative overflow-hidden bg-slate-950">
+                            <img src="${banner.imageData}" alt="${banner.titleEn}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                            <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/15">
+                                ${state.lang === 'bn' ? (banner.badgeBn || 'হিরো ব্যানার') : (banner.badgeEn || 'Hero Banner')}
+                            </span>
+                        </div>
+                    `;
+                }
+                const grad = banner.gradient || 'from-[#0A1156] via-indigo-700 to-[#F26522]';
+                return `
+                    <div class="h-40 w-full bg-gradient-to-r ${grad} p-4 flex flex-col justify-between text-white">
+                        <span class="self-start px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/30">
+                            ${state.lang === 'bn' ? (banner.badgeBn || 'হিরো ব্যানার') : (banner.badgeEn || 'Hero Banner')}
+                        </span>
+                        <div class="font-english text-xs font-bold opacity-90 truncate">${banner.titleEn}</div>
+                    </div>
+                `;
+            }
+
+            window.renderBannersSection = function () {
+                const grid = document.getElementById('banners-list-grid');
+                if (!grid) return;
+
+                const q = (document.getElementById('banner-search-input')?.value || '').trim().toLowerCase();
+                const status = document.getElementById('banner-status-filter')?.value || 'all';
+                const l = state.lang;
+
+                const filtered = state.banners.filter(b => {
+                    const matchStatus = status === 'all' || b.status === status;
+                    const hay = `${b.titleBn} ${b.titleEn} ${b.badgeBn} ${b.badgeEn} ${b.desc}`.toLowerCase();
+                    const matchQ = !q || hay.includes(q);
+                    return matchStatus && matchQ;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full glass-panel rounded-2xl p-8 text-center space-y-2">
+                            <div class="text-3xl">🖼️</div>
+                            <div class="font-bold text-base">${l === 'bn' ? 'কোনো হিরো ব্যানার পাওয়া যায়নি' : 'No hero banners found'}</div>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                                ${l === 'bn' ? 'নতুন ব্যানার যোগ করুন বা ফিল্টার পরিবর্তন করুন।' : 'Add a new hero banner or adjust filters.'}
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map((b, idx) => {
+                    const title = l === 'bn' ? b.titleBn : b.titleEn;
+                    const cta = l === 'bn' ? (b.ctaBn || 'অর্ডার করুন') : (b.ctaEn || 'Order Now');
+                    const isActive = b.status === 'active';
+
+                    return `
+                        <article class="glass-panel rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-400/20 hover:border-amber-500/45 flex flex-col justify-between transition-all">
+                            <div>
+                                ${renderBannerPreviewHtml(b)}
+                                <div class="p-4 sm:p-5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-english text-xs font-extrabold text-amber-400">#${formatNum(idx + 1)}</span>
+                                        <button type="button" onclick="toggleBannerStatus('${b.id}')"
+                                            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30'}">
+                                            ${isActive ? '● Active' : '○ Inactive'}
+                                        </button>
+                                    </div>
+                                    <h3 class="text-base sm:text-lg font-bold leading-snug">${title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">${b.desc || ''}</p>
+                                    <div class="pt-1 text-xs font-bold text-indigo-400">CTA: ${cta}</div>
+                                </div>
+                            </div>
+
+                            <div class="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="moveBannerOrder('${b.id}', -1)" title="Move Up"
+                                    class="py-2 px-2.5 rounded-xl text-xs font-bold border border-slate-400/30 hover:border-indigo-400">↑</button>
+                                <button type="button" onclick="moveBannerOrder('${b.id}', 1)" title="Move Down"
+                                    class="py-2 px-2.5 rounded-xl text-xs font-bold border border-slate-400/30 hover:border-indigo-400">↓</button>
+                                <button type="button" onclick="openBannerModal('${b.id}')"
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400">
+                                    ${l === 'bn' ? 'এডিট' : 'Edit'}
+                                </button>
+                                <button type="button" onclick="deleteBanner('${b.id}')" title="Delete"
+                                    class="py-2 px-2.5 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/15">
+                                    ✕
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            };
+
+            window.openBannerModal = function (editId = '') {
+                const modal = document.getElementById('banner-editor-modal');
+                const heading = document.getElementById('banner-modal-heading');
+                const preview = document.getElementById('banner-upload-preview');
+                const l = state.lang;
+
+                document.getElementById('banner-editor-form').reset();
+                document.getElementById('banner-edit-id').value = '';
+                state.tempBannerImage = '';
+
+                if (editId) {
+                    const found = state.banners.find(b => b.id === editId);
+                    if (found) {
+                        heading.textContent = l === 'bn' ? 'হিরো ব্যানার এডিট করুন' : 'Edit Hero Banner';
+                        document.getElementById('banner-edit-id').value = found.id;
+                        document.getElementById('banner-badge-bn').value = found.badgeBn || '';
+                        document.getElementById('banner-badge-en').value = found.badgeEn || '';
+                        document.getElementById('banner-title-bn').value = found.titleBn || '';
+                        document.getElementById('banner-title-en').value = found.titleEn || '';
+                        document.getElementById('banner-desc').value = found.desc || '';
+                        document.getElementById('banner-cta-bn').value = found.ctaBn || '';
+                        document.getElementById('banner-cta-en').value = found.ctaEn || '';
+                        document.getElementById('banner-status').value = found.status || 'active';
+                        state.tempBannerImage = found.imageData || '';
+                    }
+                } else {
+                    heading.textContent = l === 'bn' ? 'নতুন হিরো ব্যানার যোগ করুন' : 'Add New Hero Banner';
+                }
+
+                updateUploadPreviewBox(preview, state.tempBannerImage);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeBannerEditorModal = function () {
+                const modal = document.getElementById('banner-editor-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            window.handleBannerImageUpload = function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast(state.lang === 'bn' ? '৩ MB-এর ছোট ছবি নির্বাচন করুন।' : 'Please select an image under 3MB.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    state.tempBannerImage = ev.target.result;
+                    updateUploadPreviewBox(document.getElementById('banner-upload-preview'), state.tempBannerImage);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.clearBannerUploadedImage = function () {
+                state.tempBannerImage = '';
+                const input = document.getElementById('banner-image-file');
+                if (input) input.value = '';
+                updateUploadPreviewBox(document.getElementById('banner-upload-preview'), '');
+            };
+
+            window.saveBannerForm = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('banner-edit-id').value;
+                const badgeBn = document.getElementById('banner-badge-bn').value.trim();
+                const badgeEn = document.getElementById('banner-badge-en').value.trim();
+                const titleBn = document.getElementById('banner-title-bn').value.trim();
+                const titleEn = document.getElementById('banner-title-en').value.trim();
+                const desc = document.getElementById('banner-desc').value.trim();
+                const ctaBn = document.getElementById('banner-cta-bn').value.trim();
+                const ctaEn = document.getElementById('banner-cta-en').value.trim();
+                const status = document.getElementById('banner-status').value;
+
+                if (editId) {
+                    const idx = state.banners.findIndex(b => b.id === editId);
+                    if (idx !== -1) {
+                        state.banners[idx] = {
+                            ...state.banners[idx],
+                            badgeBn,
+                            badgeEn,
+                            titleBn,
+                            titleEn,
+                            desc,
+                            ctaBn: ctaBn || 'অর্ডার করুন',
+                            ctaEn: ctaEn || 'Order Now',
+                            status,
+                            imageData: state.tempBannerImage
+                        };
+                    }
+                    showToast(state.lang === 'bn' ? 'হিরো ব্যানার আপডেট হয়েছে!' : 'Hero banner updated!');
+                } else {
+                    state.banners.unshift({
+                        id: `bnr-${Date.now()}`,
+                        badgeBn: badgeBn || 'নতুন অফার',
+                        badgeEn: badgeEn || 'Featured Offer',
+                        titleBn,
+                        titleEn,
+                        desc,
+                        ctaBn: ctaBn || 'অর্ডার করুন',
+                        ctaEn: ctaEn || 'Order Now',
+                        status,
+                        imageData: state.tempBannerImage,
+                        gradient: 'from-[#0A1156] via-indigo-700 to-[#F26522]'
+                    });
+                    showToast(state.lang === 'bn' ? 'নতুন হিরো ব্যানার যোগ হয়েছে!' : 'New hero banner added!');
+                }
+
+                persistBanners();
+                closeBannerEditorModal();
+                renderAllModules();
+            };
+
+            window.toggleBannerStatus = function (id) {
+                const b = state.banners.find(item => item.id === id);
+                if (!b) return;
+                b.status = b.status === 'active' ? 'inactive' : 'active';
+                persistBanners();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'ব্যানার স্ট্যাটাস পরিবর্তন হয়েছে।' : 'Banner status updated.');
+            };
+
+            window.moveBannerOrder = function (id, dir) {
+                const idx = state.banners.findIndex(b => b.id === id);
+                const nextIdx = idx + dir;
+                if (idx < 0 || nextIdx < 0 || nextIdx >= state.banners.length) return;
+                const temp = state.banners[idx];
+                state.banners[idx] = state.banners[nextIdx];
+                state.banners[nextIdx] = temp;
+                persistBanners();
+                renderBannersSection();
+            };
+
+            window.deleteBanner = function (id) {
+                state.banners = state.banners.filter(b => b.id !== id);
+                persistBanners();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'হিরো ব্যানার মুছে ফেলা হয়েছে।' : 'Hero banner deleted.');
+            };
+
+            window.resetSampleBanners = function () {
+                state.banners = structuredClone(DEFAULT_BANNERS);
+                persistBanners();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'ডিফল্ট হিরো ব্যানার রিসেট করা হয়েছে!' : 'Default hero banners restored!');
+            };
+
+            // =====================================================
+            // RENDER MANAGE DEMO SECTION (REPLACES PRODUCT CATALOG)
+            // =====================================================
+            function renderDemoThumbnailHtml(demo) {
+                if (demo.imageData) {
+                    return `
+                        <div class="h-44 w-full relative overflow-hidden bg-slate-950">
+                            <img src="${demo.imageData}" alt="${demo.titleEn}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-white border border-white/15">
+                                ${getCategoryLabel(demo.category)}
+                            </span>
+                        </div>
+                    `;
+                }
+                const grad = demo.gradient || 'from-indigo-600 to-cyan-500';
+                return `
+                    <div class="h-44 w-full bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/25">${getCategoryLabel(demo.category)}</span>
+                            <span class="text-xs font-english font-bold opacity-85">Code Agency</span>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-xs rounded-xl p-3 border border-white/20 space-y-1.5">
+                            <div class="h-2 w-24 rounded-full bg-white/85"></div>
+                            <div class="h-2 w-16 rounded-full bg-white/55"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.renderDemosSection = function () {
+                const grid = document.getElementById('demos-list-grid');
+                if (!grid) return;
+
+                const q = (document.getElementById('demo-search-input')?.value || '').trim().toLowerCase();
+                const cat = document.getElementById('demo-cat-filter')?.value || 'all';
+                const status = document.getElementById('demo-status-filter')?.value || 'all';
+                const l = state.lang;
+
+                const filtered = state.demos.filter(d => {
+                    const matchCat = cat === 'all' || d.category === cat;
+                    const matchStatus = status === 'all' || d.status === status;
+                    const hay = `${d.titleBn} ${d.titleEn} ${d.desc} ${d.url}`.toLowerCase();
+                    const matchQ = !q || hay.includes(q);
+                    return matchCat && matchStatus && matchQ;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full glass-panel rounded-2xl p-8 text-center space-y-2">
+                            <div class="text-3xl">🖥️</div>
+                            <div class="font-bold text-base">${l === 'bn' ? 'কোনো ডেমো পাওয়া যায়নি' : 'No demos found'}</div>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                                ${l === 'bn' ? 'অন্য ক্যাটাগরি নির্বাচন করুন বা নতুন ডেমো যোগ করুন।' : 'Try another filter or add a new demo.'}
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(d => {
+                    const title = l === 'bn' ? d.titleBn : d.titleEn;
+                    const subTitle = l === 'bn' ? d.titleEn : d.titleBn;
+                    const isActive = d.status === 'active';
+
+                    return `
+                        <article class="glass-panel rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-400/20 hover:border-indigo-500/45 flex flex-col justify-between transition-all">
+                            <div>
+                                ${renderDemoThumbnailHtml(d)}
+                                <div class="p-4 sm:p-5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-extrabold text-sm text-indigo-400">৳ ${formatNum(d.price)}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            ${d.featured ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">★ Featured</span>` : ''}
+                                            <button type="button" onclick="toggleDemoStatus('${d.id}')"
+                                                class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}">
+                                                ${isActive ? '● Active' : '○ Draft'}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="text-base sm:text-lg font-bold leading-snug">${title}</h3>
+                                        <div class="text-[11px] text-slate-400 font-english truncate">${subTitle}</div>
+                                    </div>
+
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                                        ${d.desc || ''}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="openDemoPreview('${d.id}')"
+                                    class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-400/30 hover:border-cyan-400 transition-all">
+                                    ${l === 'bn' ? 'প্রিভিউ' : 'Preview'}
+                                </button>
+                                <button type="button" onclick="openDemoModal('${d.id}')"
+                                    class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition-all">
+                                    ${l === 'bn' ? 'এডিট' : 'Edit'}
+                                </button>
+                                <button type="button" onclick="deleteDemo('${d.id}')" title="Delete Demo"
+                                    class="py-2 px-2.5 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/15 transition-all">
+                                    ✕
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            };
+
+            // Add / Edit Demo Modal Functions
+            window.openDemoModal = function (editId = '') {
+                const modal = document.getElementById('demo-editor-modal');
+                const heading = document.getElementById('demo-modal-heading');
+                const preview = document.getElementById('demo-upload-preview');
+                const l = state.lang;
+
+                document.getElementById('demo-editor-form').reset();
+                document.getElementById('demo-edit-id').value = '';
+                state.tempUploadedImage = '';
+
+                if (editId) {
+                    const found = state.demos.find(d => d.id === editId);
+                    if (found) {
+                        heading.textContent = l === 'bn' ? 'ডেমো এডিট করুন' : 'Edit Demo';
+                        document.getElementById('demo-edit-id').value = found.id;
+                        document.getElementById('demo-title-bn').value = found.titleBn;
+                        document.getElementById('demo-title-en').value = found.titleEn;
+                        document.getElementById('demo-category').value = found.category;
+                        document.getElementById('demo-price').value = found.price;
+                        document.getElementById('demo-days').value = found.days;
+                        document.getElementById('demo-url').value = found.url || '';
+                        document.getElementById('demo-status').value = found.status;
+                        document.getElementById('demo-desc').value = found.desc || '';
+                        document.getElementById('demo-featured').checked = !!found.featured;
+                        state.tempUploadedImage = found.imageData || '';
+                    }
+                } else {
+                    heading.textContent = l === 'bn' ? 'নতুন ডেমো যুক্ত করুন' : 'Add New Demo';
+                }
+
+                updateUploadPreviewBox(preview, state.tempUploadedImage);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeDemoEditorModal = function () {
+                const modal = document.getElementById('demo-editor-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            function updateUploadPreviewBox(box, dataUrl) {
+                if (!box) return;
+                if (dataUrl) {
+                    box.innerHTML = `<img src="${dataUrl}" alt="Thumbnail" class="w-full h-full object-cover">`;
+                } else {
+                    box.textContent = 'PREVIEW';
+                }
+            }
+
+            window.handleDemoImageUpload = function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast(state.lang === 'bn' ? '৩ MB-এর ছোট ছবি নির্বাচন করুন।' : 'Please select an image under 3MB.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    state.tempUploadedImage = ev.target.result;
+                    updateUploadPreviewBox(document.getElementById('demo-upload-preview'), state.tempUploadedImage);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.clearDemoUploadedImage = function () {
+                state.tempUploadedImage = '';
+                const input = document.getElementById('demo-image-file');
+                if (input) input.value = '';
+                updateUploadPreviewBox(document.getElementById('demo-upload-preview'), '');
+            };
+
+            window.saveDemoForm = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('demo-edit-id').value;
+                const titleBn = document.getElementById('demo-title-bn').value.trim();
+                const titleEn = document.getElementById('demo-title-en').value.trim();
+                const category = document.getElementById('demo-category').value;
+                const price = parseInt(document.getElementById('demo-price').value, 10) || 4500;
+                const days = parseInt(document.getElementById('demo-days').value, 10) || 5;
+                const url = document.getElementById('demo-url').value.trim();
+                const status = document.getElementById('demo-status').value;
+                const desc = document.getElementById('demo-desc').value.trim();
+                const featured = document.getElementById('demo-featured').checked;
+
+                const gradMap = {
+                    ecommerce: 'from-indigo-600 to-cyan-500',
+                    education: 'from-emerald-600 to-cyan-500',
+                    business: 'from-purple-600 to-indigo-500',
+                    customized: 'from-amber-500 to-rose-500'
+                };
+
+                if (editId) {
+                    const idx = state.demos.findIndex(d => d.id === editId);
+                    if (idx !== -1) {
+                        state.demos[idx] = {
+                            ...state.demos[idx],
+                            titleBn,
+                            titleEn,
+                            category,
+                            price,
+                            days,
+                            url,
+                            status,
+                            desc,
+                            featured,
+                            imageData: state.tempUploadedImage,
+                            gradient: gradMap[category] || 'from-indigo-600 to-cyan-500'
+                        };
+                    }
+                    showToast(state.lang === 'bn' ? 'ডেমো সফলভাবে আপডেট হয়েছে!' : 'Demo updated successfully!');
+                } else {
+                    state.demos.unshift({
+                        id: `demo-${Date.now()}`,
+                        titleBn,
+                        titleEn,
+                        category,
+                        price,
+                        days,
+                        url,
+                        status,
+                        desc,
+                        featured,
+                        imageData: state.tempUploadedImage,
+                        gradient: gradMap[category] || 'from-indigo-600 to-cyan-500'
+                    });
+                    showToast(state.lang === 'bn' ? 'নতুন ডেমো সফলভাবে যুক্ত হয়েছে!' : 'New demo added successfully!');
+                }
+
+                persistDemos();
+                closeDemoEditorModal();
+                renderAllModules();
+            };
+
+            window.toggleDemoStatus = function (id) {
+                const demo = state.demos.find(d => d.id === id);
+                if (!demo) return;
+                demo.status = demo.status === 'active' ? 'draft' : 'active';
+                persistDemos();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'ডেমোর স্ট্যাটাস পরিবর্তন হয়েছে।' : 'Demo status updated.');
+            };
+
+            window.deleteDemo = function (id) {
+                state.demos = state.demos.filter(d => d.id !== id);
+                persistDemos();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'ডেমোটি মুছে ফেলা হয়েছে।' : 'Demo deleted.');
+            };
+
+            window.resetSampleDemos = function () {
+                state.demos = structuredClone(DEFAULT_DEMOS);
+                persistDemos();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'স্যাম্পল ডেমোগুলো রিসেট করা হয়েছে!' : 'Sample demos restored!');
+            };
+
+            // Live Demo Preview Modal
+            window.openDemoPreview = function (id) {
+                const demo = state.demos.find(d => d.id === id);
+                if (!demo) return;
+                const l = state.lang;
+                document.getElementById('dp-cat').textContent = getCategoryLabel(demo.category);
+                document.getElementById('dp-title').textContent = l === 'bn' ? demo.titleBn : demo.titleEn;
+                document.getElementById('dp-desc').textContent = demo.desc || '';
+                document.getElementById('dp-price').textContent = `৳ ${formatNum(demo.price)}`;
+                document.getElementById('dp-days').textContent = l === 'bn' ? `${formatNum(demo.days)} দিন ডেলিভারি` : `${demo.days} Days Delivery`;
+                document.getElementById('dp-visual').innerHTML = renderDemoThumbnailHtml(demo);
+
+                const modal = document.getElementById('demo-preview-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeDemoPreviewModal = function () {
+                const modal = document.getElementById('demo-preview-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            // =====================================================
+            // RENDER ORDERS & QUOTES SECTION
+            // =====================================================
+            window.renderOrdersSection = function () {
+                const list = document.getElementById('orders-list-container');
+                if (!list) return;
+
+                const q = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+                const status = document.getElementById('order-status-filter')?.value || 'all';
+                const l = state.lang;
+
+                const filtered = state.orders.filter(o => {
+                    const matchSt = status === 'all' || o.status === status;
+                    const hay = `${o.id} ${o.clientName} ${o.phone} ${o.packageLabel}`.toLowerCase();
+                    const matchQ = !q || hay.includes(q);
+                    return matchSt && matchQ;
+                });
+
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">${l === 'bn' ? 'কোনো অর্ডার পাওয়া যায়নি।' : 'No matching orders found.'}</div>`;
+                    return;
+                }
+
+                list.innerHTML = filtered.map(o => {
+                    const badge = getOrderStatusBadge(o.status);
+                    const waDigits = o.phone.replace(/\D/g, '');
+                    const waUrl = `https://wa.me/${waDigits.startsWith('88') ? waDigits : '88' + waDigits}`;
+
+                    return `
+                        <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-english text-xs font-extrabold text-indigo-400">${o.id}</span>
+                                    <span class="font-bold text-sm sm:text-base">${o.clientName}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}">${badge[l]}</span>
+                                    <span class="text-xs text-slate-400">${o.date}</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${o.packageLabel}</div>
+                                <div class="text-xs text-slate-400">📞 ${o.phone}</div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                                <span class="font-extrabold text-base sm:text-lg text-emerald-400 mr-1">৳ ${formatNum(o.amount)}</span>
+
+                                <select onchange="updateOrderStatus('${o.id}', this.value)" aria-label="Order Status"
+                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-slate-900 border border-slate-400/30">
+                                    <option value="new" ${o.status === 'new' ? 'selected' : ''}>New / নতুন</option>
+                                    <option value="in_progress" ${o.status === 'in_progress' ? 'selected' : ''}>In Progress / চলমান</option>
+                                    <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Completed / সম্পন্ন</option>
+                                    <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled / বাতিল</option>
+                                </select>
+
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all">
+                                    WhatsApp
+                                </a>
+
+                                <button type="button" onclick="deleteOrder('${o.id}')" title="Delete Order"
+                                    class="p-1.5 rounded-xl text-xs border border-rose-500/30 text-rose-400 hover:bg-rose-500/15">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            window.updateOrderStatus = function (id, newStatus) {
+                const ord = state.orders.find(o => o.id === id);
+                if (!ord) return;
+                ord.status = newStatus;
+                persistOrders();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'অর্ডার স্ট্যাটাস আপডেট হয়েছে।' : 'Order status updated.');
+            };
+
+            window.deleteOrder = function (id) {
+                state.orders = state.orders.filter(o => o.id !== id);
+                persistOrders();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'অর্ডারটি ডিলিট করা হয়েছে।' : 'Order deleted.');
+            };
+
+            window.openNewOrderModal = function () {
+                const modal = document.getElementById('new-order-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeNewOrderModal = function () {
+                const modal = document.getElementById('new-order-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            window.createOrderEntry = function (e) {
+                e.preventDefault();
+                const clientName = document.getElementById('no-client').value.trim();
+                const phone = document.getElementById('no-phone').value.trim();
+                const packageLabel = document.getElementById('no-package').value.trim();
+                const amount = parseInt(document.getElementById('no-amount').value, 10) || 4500;
+
+                state.orders.unshift({
+                    id: `ORD-${Math.floor(1050 + Math.random() * 890)}`,
+                    clientName,
+                    phone,
+                    packageLabel,
+                    amount,
+                    status: 'new',
+                    date: new Date().toISOString().slice(0, 10)
+                });
+
+                persistOrders();
+                e.target.reset();
+                closeNewOrderModal();
+                renderAllModules();
+                showToast(state.lang === 'bn' ? 'নতুন ক্লায়েন্ট অর্ডার যুক্ত হয়েছে!' : 'New client order added!');
+            };
+
+            // =====================================================
+            // RENDER PRICING & CALCULATOR SETTINGS
+            // =====================================================
+            function renderPricingSection() {
+                const typesBox = document.getElementById('pricing-types-form');
+                const addonsBox = document.getElementById('pricing-addons-form');
+                const l = state.lang;
+
+                if (typesBox) {
+                    typesBox.innerHTML = state.pricing.types.map(t => `
+                        <div class="p-3 rounded-xl border border-slate-400/20 bg-white/50 dark:bg-slate-900/60">
+                            <label class="block text-xs font-bold mb-1">${l === 'bn' ? t.nameBn : t.nameEn}</label>
+                            <input type="number" min="500" step="100" data-price-type="${t.id}" value="${t.basePrice}"
+                                class="w-full px-3 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-slate-950 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    `).join('');
+                }
+
+                const perPageInput = document.getElementById('prc-per-page-input');
+                const tier3dInput = document.getElementById('prc-3d-percent-input');
+                if (perPageInput) perPageInput.value = state.pricing.perPageRate;
+                if (tier3dInput) tier3dInput.value = state.pricing.premium3dPercent;
+
+                if (addonsBox) {
+                    addonsBox.innerHTML = state.pricing.addons.map(a => `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-400/20 bg-white/50 dark:bg-slate-900/60">
+                            <span class="text-xs sm:text-sm font-semibold">${l === 'bn' ? a.nameBn : a.nameEn}</span>
+                            <input type="number" min="100" step="50" data-price-addon="${a.id}" value="${a.price}"
+                                class="w-28 px-3 py-1.5 rounded-lg text-sm font-bold text-right bg-white dark:bg-slate-950 border border-slate-400/30 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    `).join('');
+                }
+            }
+
+            window.savePricingSettings = function () {
+                document.querySelectorAll('[data-price-type]').forEach(inp => {
+                    const id = inp.getAttribute('data-price-type');
+                    const item = state.pricing.types.find(t => t.id === id);
+                    if (item) item.basePrice = parseInt(inp.value, 10) || item.basePrice;
+                });
+
+                document.querySelectorAll('[data-price-addon]').forEach(inp => {
+                    const id = inp.getAttribute('data-price-addon');
+                    const item = state.pricing.addons.find(a => a.id === id);
+                    if (item) item.price = parseInt(inp.value, 10) || item.price;
+                });
+
+                state.pricing.perPageRate = parseInt(document.getElementById('prc-per-page-input').value, 10) || 350;
+                state.pricing.premium3dPercent = parseInt(document.getElementById('prc-3d-percent-input').value, 10) || 40;
+
+                persistPricing();
+                showToast(state.lang === 'bn' ? 'ক্যালকুলেটর প্রাইসিং সংরক্ষিত হয়েছে!' : 'Calculator pricing saved!');
+            };
+
+            window.resetPricingToDefault = function () {
+                state.pricing = structuredClone(DEFAULT_PRICING);
+                persistPricing();
+                renderPricingSection();
+                showToast(state.lang === 'bn' ? 'ডিফল্ট ৫০% ডিসকাউন্ট রেট রিসেট হয়েছে।' : 'Default 50%-discounted rates restored.');
+            };
+
+            // =====================================================
+            // AGENCY SETTINGS & JSON BACKUP
+            // =====================================================
+            function renderSettingsSection() {
+                const wa = document.getElementById('set-wa-input');
+                const em = document.getElementById('set-email-input');
+                const loc = document.getElementById('set-location-input');
+                if (wa) wa.value = state.settings.whatsapp;
+                if (em) em.value = state.settings.email;
+                if (loc) loc.value = state.settings.location;
+            }
+
+            window.saveAgencySettings = function (e) {
+                e.preventDefault();
+                state.settings.whatsapp = document.getElementById('set-wa-input').value.trim();
+                state.settings.email = document.getElementById('set-email-input').value.trim();
+                state.settings.location = document.getElementById('set-location-input').value.trim();
+                persistSettings();
+                showToast(state.lang === 'bn' ? 'এজেন্সি সেটিংস সংরক্ষিত হয়েছে!' : 'Agency settings saved!');
+            };
+
+            window.exportBackupJson = function () {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    packages: state.packages,
+                    demos: state.demos,
+                    banners: state.banners,
+                    orders: state.orders,
+                    pricing: state.pricing,
+                    settings: state.settings
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `code-agency-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(state.lang === 'bn' ? 'JSON ব্যাকআপ ডাউনলোড হয়েছে!' : 'JSON backup downloaded!');
+            };
+
+            window.importBackupJson = function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (Array.isArray(data.packages)) state.packages = data.packages;
+                        if (Array.isArray(data.demos)) state.demos = data.demos;
+                        if (Array.isArray(data.banners)) state.banners = data.banners;
+                        if (Array.isArray(data.orders)) state.orders = data.orders;
+                        if (data.pricing) state.pricing = data.pricing;
+                        if (data.settings) state.settings = data.settings;
+
+                        persistPackages();
+                        persistDemos();
+                        persistBanners();
+                        persistOrders();
+                        persistPricing();
+                        persistSettings();
+                        renderAllModules();
+                        showToast(state.lang === 'bn' ? 'ব্যাকআপ ডেটা সফলভাবে ইমপোর্ট হয়েছে!' : 'Backup imported successfully!');
+                    } catch (err) {
+                        showToast(state.lang === 'bn' ? 'সঠিক JSON ফাইল নির্বাচন করুন।' : 'Invalid JSON backup file.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            // =====================================================
+            // LANGUAGE & THEME CONTROLS
+            // =====================================================
+            function applyLanguage(lang) {
+                state.lang = lang;
+                document.documentElement.lang = lang;
+                const body = document.body;
+                const badgeBn = document.getElementById('lang-badge-bn');
+                const badgeEn = document.getElementById('lang-badge-en');
+
+                if (lang === 'en') {
+                    body.classList.remove('font-bengali');
+                    body.classList.add('font-english');
+                    badgeEn.classList.add('bg-indigo-600', 'text-white');
+                    badgeEn.classList.remove('text-slate-500', 'dark:text-slate-300');
+                    badgeBn.classList.remove('bg-indigo-600', 'text-white');
+                    badgeBn.classList.add('text-slate-500', 'dark:text-slate-300');
+                } else {
+                    body.classList.remove('font-english');
+                    body.classList.add('font-bengali');
+                    badgeBn.classList.add('bg-indigo-600', 'text-white');
+                    badgeBn.classList.remove('text-slate-500', 'dark:text-slate-300');
+                    badgeEn.classList.remove('bg-indigo-600', 'text-white');
+                    badgeEn.classList.add('text-slate-500', 'dark:text-slate-300');
+                }
+
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (i18n[lang] && i18n[lang][key]) {
+                        el.textContent = i18n[lang][key];
+                    }
+                });
+
+                renderAllModules();
+            }
+
+            function renderAllModules() {
+                updateSidebarCounters();
+                renderOverview();
+                renderPackagesSection();
+                renderBannersSection();
+                renderDemosSection();
+                renderOrdersSection();
+                renderPricingSection();
+                renderSettingsSection();
+            }
+
+            // Initialize Admin Dashboard
+            document.addEventListener('DOMContentLoaded', () => {
+                loadData();
+
+                // Dark Mode Default
+                const html = document.documentElement;
+                const savedTheme = localStorage.getItem('codeagency_admin_theme');
+                if (savedTheme === 'light') {
+                    html.classList.remove('dark');
+                } else {
+                    html.classList.add('dark');
+                }
+
+                document.getElementById('theme-toggle')?.addEventListener('click', () => {
+                    html.classList.toggle('dark');
+                    localStorage.setItem('codeagency_admin_theme', html.classList.contains('dark') ? 'dark' : 'light');
+                });
+
+                document.getElementById('lang-toggle')?.addEventListener('click', () => {
+                    applyLanguage(state.lang === 'bn' ? 'en' : 'bn');
+                });
+
+                document.getElementById('sidebar-toggle-btn')?.addEventListener('click', openSidebar);
+
+                applyLanguage('bn');
+                initSecurityLock();
+            });
+        
+            // =====================================================
+            // ADMIN SECURITY LOCK (SESSION + SHA-256 HASHED PIN)
+            // =====================================================
+            const SECURITY_PASS_KEY = 'codeagency_admin_lock_hash_v1';
+            const SECURITY_SESSION_KEY = 'codeagency_admin_unlocked_session_v1';
+            const DEFAULT_ADMIN_PASS = 'code@2026';
+
+            async function hashPass(str) {
+                if (window.crypto && window.crypto.subtle) {
+                    const enc = new TextEncoder().encode(str);
+                    const buf = await crypto.subtle.digest('SHA-256', enc);
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+                return btoa(unescape(encodeURIComponent(str)));
+            }
+
+            async function getStoredPassHash() {
+                const existing = localStorage.getItem(SECURITY_PASS_KEY);
+                if (existing) return existing;
+                const defaultHash = await hashPass(DEFAULT_ADMIN_PASS);
+                localStorage.setItem(SECURITY_PASS_KEY, defaultHash);
+                return defaultHash;
+            }
+
+            async function initSecurityLock() {
+                await getStoredPassHash();
+                const gate = document.getElementById('admin-security-gate');
+                if (!gate) return;
+                if (sessionStorage.getItem(SECURITY_SESSION_KEY) === 'true') {
+                    gate.classList.add('hidden');
+                } else {
+                    gate.classList.remove('hidden');
+                    setTimeout(() => document.getElementById('admin-pass-input')?.focus(), 100);
+                }
+            }
+
+            window.toggleLockPasswordVisibility = function () {
+                const inp = document.getElementById('admin-pass-input');
+                if (!inp) return;
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            };
+
+            window.handleAdminUnlock = async function (e) {
+                e.preventDefault();
+                const inp = document.getElementById('admin-pass-input');
+                const errBox = document.getElementById('security-lock-error');
+                const gate = document.getElementById('admin-security-gate');
+                if (!inp || !gate) return;
+
+                const enteredHash = await hashPass(inp.value.trim());
+                const savedHash = await getStoredPassHash();
+
+                if (enteredHash === savedHash) {
+                    sessionStorage.setItem(SECURITY_SESSION_KEY, 'true');
+                    errBox?.classList.add('hidden');
+                    gate.classList.add('hidden');
+                    inp.value = '';
+                    showToast(state.lang === 'bn' ? 'অ্যাডমিন প্যানেল আনলক হয়েছে!' : 'Admin panel unlocked!');
+                } else {
+                    errBox?.classList.remove('hidden');
+                    inp.focus();
+                    inp.select();
+                }
+            };
+
+            window.lockAdminPanel = function () {
+                sessionStorage.removeItem(SECURITY_SESSION_KEY);
+                const gate = document.getElementById('admin-security-gate');
+                if (gate) {
+                    gate.classList.remove('hidden');
+                    document.getElementById('admin-pass-input')?.focus();
+                }
+                showToast(state.lang === 'bn' ? 'অ্যাডমিন প্যানেল লক করা হয়েছে।' : 'Admin panel locked.');
+            };
+
+            window.changeAdminPassword = async function (e) {
+                e.preventDefault();
+                const oldInp = document.getElementById('sec-old-pass');
+                const newInp = document.getElementById('sec-new-pass');
+                const confInp = document.getElementById('sec-confirm-pass');
+
+                const oldHash = await hashPass(oldInp.value.trim());
+                const savedHash = await getStoredPassHash();
+
+                if (oldHash !== savedHash) {
+                    showToast(state.lang === 'bn' ? 'বর্তমান পাসওয়ার্ড সঠিক নয়!' : 'Current password is incorrect!');
+                    return;
+                }
+                if (newInp.value.trim().length < 4) {
+                    showToast(state.lang === 'bn' ? 'নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।' : 'New password must be at least 4 characters.');
+                    return;
+                }
+                if (newInp.value.trim() !== confInp.value.trim()) {
+                    showToast(state.lang === 'bn' ? 'নতুন পাসওয়ার্ড দুটি মিলছে না!' : 'New passwords do not match!');
+                    return;
+                }
+
+                const newHash = await hashPass(newInp.value.trim());
+                localStorage.setItem(SECURITY_PASS_KEY, newHash);
+                e.target.reset();
+                showToast(state.lang === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!' : 'Admin password updated successfully!');
+            };
+
+            initSecurityLock();
+
+        })();
+    </script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBuJPEsUyGcaCnq4z9zRaqWhwJhtwqr8sE",
+    authDomain: "code-agency2026.firebaseapp.com",
+    databaseURL: "https://code-agency2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "code-agency2026",
+    storageBucket: "code-agency2026.firebasestorage.app",
+    messagingSenderId: "882264738011",
+    appId: "1:882264738011:web:0140d4aa61593856ada4fe",
+    measurementId: "G-SSZ0L4LK18"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+</body>
+</html>
