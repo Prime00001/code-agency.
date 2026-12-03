@@ -807,6 +807,52 @@
       }
     }
 
+    .demo-card-item {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .demo-card-thumb {
+      width: 100%;
+      height: 165px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0a1156 0%, #312e81 55%, #06b6d4 100%);
+    }
+
+    .demo-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .demo-card-item:hover .demo-card-thumb img {
+      transform: scale(1.04);
+    }
+
+    .demo-card-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0a1156 0%, #3730a3 55%, #06b6d4 100%);
+    }
+
+    .demo-card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
     .demo-badge {
       display: inline-block;
       padding: 3px 9px;
@@ -822,6 +868,7 @@
       display: flex;
       gap: 8px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     /* Cost Calculator (50% Reduced Pricing) */
@@ -1415,7 +1462,7 @@
       </div>
     </section>
 
-    <!-- Demos Section -->
+    <!-- Demos Section (Connected with Admin Panel) -->
     <section class="content-section" id="demos">
       <div class="container">
         <div class="section-head reveal">
@@ -1426,42 +1473,13 @@
 
         <div class="filter-bar" id="demoFilterBar">
           <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">সব</button>
-          <button type="button" class="filter-btn" data-filter="ecom" data-i18n="filterEcom">ই-কমার্স</button>
-          <button type="button" class="filter-btn" data-filter="school" data-i18n="filterSchool">স্কুল ও কোচিং</button>
-          <button type="button" class="filter-btn" data-filter="custom" data-i18n="filterCustom">Customized Website</button>
+          <button type="button" class="filter-btn" data-filter="ecommerce" data-i18n="filterEcom">ই-কমার্স</button>
+          <button type="button" class="filter-btn" data-filter="education" data-i18n="filterSchool">স্কুল ও কোচিং</button>
+          <button type="button" class="filter-btn" data-filter="business" data-i18n="filterBiz">বিজনেস ও ল্যান্ডিং</button>
+          <button type="button" class="filter-btn" data-filter="customized" data-i18n="filterCustom">Customized Website</button>
         </div>
 
-        <div class="demo-grid" id="demoGrid">
-          <article class="card reveal" data-cat="ecom">
-            <span class="demo-badge">E-Commerce Demo</span>
-            <h3 class="card-title" data-i18n="demo1Title">স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ</h3>
-            <p class="card-text" data-i18n="demo1Desc">দ্রুত প্রোডাক্ট ব্রাউজিং, ভ্যারিয়েন্ট নির্বাচন ও সহজ চেকআউট ফ্লো।</p>
-            <div class="demo-actions">
-              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo1" data-i18n="viewDetails">বিস্তারিত</button>
-              <button type="button" class="btn-primary quick-order-demo" data-service="E-Commerce Store" data-i18n="orderThis">অর্ডার করুন</button>
-            </div>
-          </article>
-
-          <article class="card reveal" data-cat="school">
-            <span class="demo-badge">Education Portal</span>
-            <h3 class="card-title" data-i18n="demo2Title">একাডেমিক ও কোচিং পোর্টাল</h3>
-            <p class="card-text" data-i18n="demo2Desc">নোটিশ, কোর্স তথ্য, রেজাল্ট ও ভর্তি যোগাযোগের পরিচ্ছন্ন লেআউট।</p>
-            <div class="demo-actions">
-              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo2" data-i18n="viewDetails">বিস্তারিত</button>
-              <button type="button" class="btn-primary quick-order-demo" data-service="School & Institute" data-i18n="orderThis">অর্ডার করুন</button>
-            </div>
-          </article>
-
-          <article class="card reveal" data-cat="custom">
-            <span class="demo-badge">Customized Website</span>
-            <h3 class="card-title" data-i18n="demo3Title">কাস্টমাইজড ব্র্যান্ড ও সার্ভিস সাইট</h3>
-            <p class="card-text" data-i18n="demo3Desc">বিশেষ প্রয়োজন ও কাস্টম সেকশন অনুযায়ী তৈরি ওয়েবসাইট স্ট্রাকচার।</p>
-            <div class="demo-actions">
-              <button type="button" class="btn-secondary preview-demo-btn" data-demo="demo3" data-i18n="viewDetails">বিস্তারিত</button>
-              <button type="button" class="btn-primary quick-order-demo" data-service="Customized Website" data-i18n="orderThis">অর্ডার করুন</button>
-            </div>
-          </article>
-        </div>
+        <div class="demo-grid" id="demoGrid"></div>
       </div>
     </section>
 
@@ -1655,13 +1673,22 @@
   <div class="modal-backdrop" id="demoModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 class="modal-title" id="demoModalTitle">ডেমো বিস্তারিত</h3>
+        <div>
+          <span class="demo-badge" id="demoModalBadge" style="margin-bottom:4px;">Demo</span>
+          <h3 class="modal-title" id="demoModalTitle">ডেমো বিস্তারিত</h3>
+        </div>
         <button type="button" class="icon-btn" id="closeDemoModal">✕</button>
+      </div>
+      <div id="demoModalMedia"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <strong id="demoModalPrice" style="font-size:1.15rem;color:var(--accent-orange);"></strong>
+        <span id="demoModalDays" class="summary-meta"></span>
       </div>
       <p class="card-text" id="demoModalDesc"></p>
       <ul id="demoModalFeatures" style="padding-left:18px;font-size:0.88rem;color:var(--text-secondary);margin-bottom:16px;"></ul>
       <div class="demo-actions">
-        <button type="button" class="btn-primary" id="demoModalOrderBtn" data-i18n="orderThis">অর্ডার করুন</button>
+        <a href="#" id="demoModalLiveLink" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1;" data-i18n="liveDemoBtn">লাইভ ডেমো দেখুন ↗</a>
+        <button type="button" class="btn-primary" id="demoModalOrderBtn" style="flex:1;" data-i18n="orderThis">অর্ডার করুন</button>
         <button type="button" class="btn-secondary" id="demoModalCloseBtn" data-i18n="closeBtn">বন্ধ করুন</button>
       </div>
     </div>
@@ -1735,6 +1762,7 @@
           filterAll: "সব",
           filterEcom: "ই-কমার্স",
           filterSchool: "স্কুল ও কোচিং",
+          filterBiz: "বিজনেস ও ল্যান্ডিং",
           filterCustom: "Customized Website",
           demo1Title: "স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ",
           demo1Desc: "দ্রুত প্রোডাক্ট ব্রাউজিং, ভ্যারিয়েন্ট নির্বাচন ও সহজ চেকআউট ফ্লো।",
@@ -1809,6 +1837,7 @@
           filterAll: "All",
           filterEcom: "E-Commerce",
           filterSchool: "School & Institute",
+          filterBiz: "Business & Landing",
           filterCustom: "Customized Website",
           demo1Title: "Smart Fashion & Lifestyle Shop",
           demo1Desc: "Fast product browsing, variant selection, and clean checkout flow.",
@@ -1919,6 +1948,61 @@
           }
         } catch (err) {}
         return DEFAULT_PACKAGES;
+      }
+
+      const DEFAULT_DEMOS = [
+        {
+          id: "demo-fcom-1",
+          titleBn: "স্মার্ট ফ্যাশন ও লাইফস্টাইল স্টোর",
+          titleEn: "Smart Fashion & Lifestyle Store",
+          category: "ecommerce",
+          price: 6500,
+          days: 6,
+          status: "active",
+          featured: true,
+          url: "https://demo.codeagency.bd/fashion-store",
+          desc: "সহজ চেকআউট, সাইজ ভ্যারিয়েন্ট, বিকাশ-নগদ পেমেন্ট এবং ইনবক্সের ঝামেলা কমানোর স্মার্ট ই-কমার্স ডেমো।",
+          imageData: ""
+        },
+        {
+          id: "demo-edu-1",
+          titleBn: "মডার্ন স্কুল ও একাডেমি পোর্টাল",
+          titleEn: "Modern School & Academy Portal",
+          category: "education",
+          price: 4500,
+          days: 5,
+          status: "active",
+          featured: true,
+          url: "https://demo.codeagency.bd/school-portal",
+          desc: "অনলাইন ভর্তি আবেদন, ডিজিটাল নোটিশ বোর্ড, ক্লাস রুটিন ও রেজাল্ট পোর্টালসহ পূর্ণাঙ্গ শিক্ষা ডেমো।",
+          imageData: ""
+        },
+        {
+          id: "demo-biz-1",
+          titleBn: "থ্রিডি কর্পোরেট ও এজেন্সি শোকেস",
+          titleEn: "3D Corporate & Agency Showcase",
+          category: "business",
+          price: 4500,
+          days: 5,
+          status: "active",
+          featured: true,
+          url: "https://demo.codeagency.bd/corporate-3d",
+          desc: "ব্র্যান্ডের আস্থা বাড়াতে থ্রিডি ইন্টারঅ্যাক্টিভ কার্ড, সার্ভিস সেকশন ও সরাসরি WhatsApp লিড ফ্লো।",
+          imageData: ""
+        }
+      ];
+
+      function getDemosList() {
+        try {
+          const raw = localStorage.getItem(DEMOS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          } else {
+            localStorage.setItem(DEMOS_STORAGE_KEY, JSON.stringify(DEFAULT_DEMOS));
+          }
+        } catch (err) {}
+        return DEFAULT_DEMOS;
       }
 
       const defaultHeroSlides = [
@@ -2063,48 +2147,10 @@
         }
       }
 
-      const demoDetails = {
-        demo1: {
-          bn: {
-            title: "স্মার্ট ফ্যাশন ও লাইফস্টাইল শপ",
-            desc: "অনলাইন প্রোডাক্ট সেলারদের জন্য তৈরি ক্লিন স্টোরফ্রন্ট লেআউট।",
-            features: ["ক্যাটাগরি ও ভ্যারিয়েন্ট প্রিভিউ", "সহজ কার্ট ও চেকআউট ফর্ম", "মোবাইল-বান্ধব প্রোডাক্ট কার্ড"]
-          },
-          en: {
-            title: "Smart Fashion & Lifestyle Shop",
-            desc: "Clean storefront layout crafted for online product sellers.",
-            features: ["Category & variant preview", "Simple cart & checkout form", "Mobile-friendly product cards"]
-          }
-        },
-        demo2: {
-          bn: {
-            title: "একাডেমিক ও কোচিং পোর্টাল",
-            desc: "স্কুল, কলেজ বা কোচিং সেন্টারের প্রয়োজনীয় তথ্য সাজানোর নমুনা।",
-            features: ["নোটিশ ও আপডেট সেকশন", "কোর্স ও শিক্ষক পরিচিতি", "ভর্তি ও যোগাযোগ ফর্ম"]
-          },
-          en: {
-            title: "Academic & Coaching Portal",
-            desc: "Sample structure for schools, colleges, and coaching centers.",
-            features: ["Notice & announcement board", "Course & faculty overview", "Admission & inquiry section"]
-          }
-        },
-        demo3: {
-          bn: {
-            title: "কাস্টমাইজড ব্র্যান্ড ও সার্ভিস সাইট",
-            desc: "বিশেষ ওয়ার্কফ্লো ও নিজস্ব ব্র্যান্ড স্টাইলে তৈরি ওয়েবসাইট নমুনা।",
-            features: ["কাস্টম সেকশন ও লেআউট", "ইন্টারেক্টিভ ভিজ্যুয়াল ইফেক্ট", "দ্রুত লোডিং ও সহজ কন্টাক্ট"]
-          },
-          en: {
-            title: "Customized Brand & Service Site",
-            desc: "Sample structure tailored to specific workflows and brand styles.",
-            features: ["Custom sections & layout", "Interactive visual motion", "Fast load & direct contact"]
-          }
-        }
-      };
-
       let currentLang = "bn";
       let currentSlide = 0;
       let slideTimer = null;
+      let activeDemoFilter = "all";
 
       function formatBDT(num) {
         if (currentLang === "bn") {
@@ -2227,6 +2273,161 @@
         });
       }
 
+      // Render Demos Synced with Admin Panel
+      const demoModal = document.getElementById("demoModal");
+      let activeDemoService = "E-Commerce Store";
+
+      function normalizeDemoCat(cat) {
+        const c = (cat || "").toLowerCase();
+        if (c === "ecom" || c === "ecommerce") return "ecommerce";
+        if (c === "school" || c === "education") return "education";
+        if (c === "business" || c === "landing") return "business";
+        if (c === "custom" || c === "customized") return "customized";
+        return "customized";
+      }
+
+      function getDemoCatBadgeLabel(cat) {
+        const norm = normalizeDemoCat(cat);
+        const map = {
+          ecommerce: { bn: "E-Commerce Demo", en: "E-Commerce Demo" },
+          education: { bn: "Education Portal", en: "Education Portal" },
+          business: { bn: "Business & Landing", en: "Business & Landing" },
+          customized: { bn: "Customized Website", en: "Customized Website" }
+        };
+        return map[norm][currentLang];
+      }
+
+      function openDemoDetailModal(demo) {
+        const isBn = currentLang === "bn";
+        const title = isBn ? (demo.titleBn || demo.titleEn) : (demo.titleEn || demo.titleBn);
+        const badge = getDemoCatBadgeLabel(demo.category);
+        const desc = demo.desc || "";
+
+        document.getElementById("demoModalBadge").textContent = badge;
+        document.getElementById("demoModalTitle").textContent = title;
+        document.getElementById("demoModalDesc").textContent = desc;
+        document.getElementById("demoModalPrice").textContent = demo.price ? formatBDT(demo.price) : "";
+        document.getElementById("demoModalDays").textContent = demo.days
+          ? (isBn ? `ডেলিভারি: ${Number(demo.days).toLocaleString("bn-BD")} দিন` : `Delivery: ${Number(demo.days)} Days`)
+          : "";
+
+        const mediaEl = document.getElementById("demoModalMedia");
+        if (demo.imageData) {
+          mediaEl.innerHTML = `<img src="${demo.imageData}" alt="${title}" class="pkg-modal-thumb" />`;
+        } else {
+          mediaEl.innerHTML = "";
+        }
+
+        const defaultFeatures = isBn
+          ? ["মোবাইল ও ডেস্কটপ রেসপন্সিভ ডিজাইন", "দ্রুত লোডিং ও আধুনিক ইউজার ইন্টারফেস", "সরাসরি WhatsApp ও অর্ডার ইন্টিগ্রেশন"]
+          : ["Mobile & Desktop Responsive Design", "Fast Loading & Modern User Interface", "Direct WhatsApp & Order Integration"];
+
+        document.getElementById("demoModalFeatures").innerHTML = defaultFeatures
+          .map((f) => `<li style="margin-bottom:4px;">${f}</li>`)
+          .join("");
+
+        const liveLinkEl = document.getElementById("demoModalLiveLink");
+        const rawUrl = (demo.url || "").trim();
+        if (rawUrl) {
+          const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+          liveLinkEl.href = safeUrl;
+          liveLinkEl.style.display = "inline-flex";
+        } else {
+          liveLinkEl.style.display = "none";
+        }
+
+        activeDemoService = `${title}${demo.price ? " (" + formatBDT(demo.price) + ")" : ""}`;
+        demoModal.classList.add("open");
+      }
+
+      function renderDemos() {
+        const grid = document.getElementById("demoGrid");
+        if (!grid) return;
+        const isBn = currentLang === "bn";
+        const allDemos = getDemosList().filter((d) => (d.status || "active") === "active");
+
+        if (!allDemos.length) {
+          grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">${
+            isBn ? "বর্তমানে কোনো লাইভ ডেমো যুক্ত করা হয়নি।" : "No active demos available right now."
+          }</div>`;
+          return;
+        }
+
+        grid.innerHTML = allDemos
+          .map((demo) => {
+            const normCat = normalizeDemoCat(demo.category);
+            const title = isBn ? (demo.titleBn || demo.titleEn) : (demo.titleEn || demo.titleBn);
+            const badge = getDemoCatBadgeLabel(demo.category);
+            const desc = demo.desc || "";
+            const isHidden = activeDemoFilter !== "all" && activeDemoFilter !== normCat;
+            const rawUrl = (demo.url || "").trim();
+            const safeUrl = rawUrl ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl) : "";
+
+            const thumbHtml = demo.imageData
+              ? `<img src="${demo.imageData}" alt="${title}" loading="lazy" />`
+              : `<div class="demo-card-thumb-fallback">
+                  <span style="font-size:0.75rem;font-weight:700;opacity:0.9;">${badge}</span>
+                  <strong style="font-size:0.95rem;">${title}</strong>
+                </div>`;
+
+            return `
+              <article class="card demo-card-item" data-cat="${normCat}" style="${isHidden ? "display:none;" : ""}">
+                <div class="demo-card-thumb">
+                  ${thumbHtml}
+                  ${demo.price ? `<span class="pkg-price-pill">${formatBDT(demo.price)}</span>` : ""}
+                </div>
+                <div class="demo-card-body">
+                  <div>
+                    <span class="demo-badge">${badge}</span>
+                    <h3 class="card-title">${title}</h3>
+                    <p class="card-text">${desc}</p>
+                  </div>
+                  <div class="demo-actions">
+                    <button type="button" class="btn-secondary preview-demo-btn" data-demo-id="${demo.id}">${i18n[currentLang].viewDetails}</button>
+                    ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${isBn ? "লাইভ ↗" : "Live ↗"}</a>` : ""}
+                    <button type="button" class="btn-primary quick-order-demo" data-service="${title}">${i18n[currentLang].orderThis}</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".preview-demo-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-demo-id");
+            const found = allDemos.find((item) => item.id === id);
+            if (found) openDemoDetailModal(found);
+          });
+        });
+
+        grid.querySelectorAll(".quick-order-demo").forEach((btn) => {
+          btn.addEventListener("click", () => openOrderModal(btn.getAttribute("data-service")));
+        });
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeDemoFilter = btn.getAttribute("data-filter") || "all";
+          document.querySelectorAll("#demoGrid .demo-card-item").forEach((card) => {
+            const cat = card.getAttribute("data-cat");
+            card.style.display = activeDemoFilter === "all" || activeDemoFilter === cat ? "" : "none";
+          });
+        });
+      });
+
+      document.getElementById("closeDemoModal").addEventListener("click", () => demoModal.classList.remove("open"));
+      demoModal.addEventListener("click", (e) => {
+        if (e.target === demoModal) demoModal.classList.remove("open");
+      });
+      document.getElementById("demoModalCloseBtn").addEventListener("click", () => demoModal.classList.remove("open"));
+      document.getElementById("demoModalOrderBtn").addEventListener("click", () => {
+        demoModal.classList.remove("open");
+        openOrderModal(activeDemoService);
+      });
+
       function applyLanguage(lang) {
         currentLang = lang;
         document.body.setAttribute("data-lang", lang);
@@ -2245,6 +2446,7 @@
         document.getElementById("aiInput").placeholder = lang === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Type your question...";
         renderSlide(currentSlide);
         renderPackages();
+        renderDemos();
         renderDynamicPricing();
         applyAgencySettings();
       }
@@ -2336,43 +2538,6 @@
         a.addEventListener("click", () => mobileDrawer.classList.remove("open"));
       });
 
-      // Demo Filter & Modal
-      const demoModal = document.getElementById("demoModal");
-      let activeDemoService = "E-Commerce Store";
-
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          const filter = btn.getAttribute("data-filter");
-          document.querySelectorAll("#demoGrid .card").forEach((card) => {
-            const cat = card.getAttribute("data-cat");
-            card.style.display = filter === "all" || filter === cat ? "" : "none";
-          });
-        });
-      });
-
-      document.querySelectorAll(".preview-demo-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.getAttribute("data-demo");
-          const info = demoDetails[key][currentLang];
-          document.getElementById("demoModalTitle").textContent = info.title;
-          document.getElementById("demoModalDesc").textContent = info.desc;
-          document.getElementById("demoModalFeatures").innerHTML = info.features
-            .map((f) => `<li style="margin-bottom:4px;">${f}</li>`)
-            .join("");
-          activeDemoService = key === "demo1" ? "E-Commerce Store" : key === "demo2" ? "School & Institute" : "Customized Website";
-          demoModal.classList.add("open");
-        });
-      });
-
-      document.getElementById("closeDemoModal").addEventListener("click", () => demoModal.classList.remove("open"));
-      document.getElementById("demoModalCloseBtn").addEventListener("click", () => demoModal.classList.remove("open"));
-      document.getElementById("demoModalOrderBtn").addEventListener("click", () => {
-        demoModal.classList.remove("open");
-        openOrderModal(activeDemoService);
-      });
-
       // Order Modal
       const orderModal = document.getElementById("orderModal");
       const orderForm = document.getElementById("orderForm");
@@ -2390,7 +2555,7 @@
         e.preventDefault();
         openOrderModal("Website Inquiry");
       });
-      document.querySelectorAll(".select-service-btn, .quick-order-demo").forEach((btn) => {
+      document.querySelectorAll(".select-service-btn").forEach((btn) => {
         btn.addEventListener("click", () => openOrderModal(btn.getAttribute("data-service")));
       });
       document.getElementById("closeOrderModal").addEventListener("click", () => orderModal.classList.remove("open"));
@@ -2599,6 +2764,7 @@
 
       window.addEventListener("storage", (e) => {
         if (e.key === PACKAGES_STORAGE_KEY) renderPackages();
+        if (e.key === DEMOS_STORAGE_KEY) renderDemos();
         if (e.key === BANNERS_STORAGE_KEY) renderSlide(0);
         if (e.key === PRICING_STORAGE_KEY) renderDynamicPricing();
         if (e.key === SETTINGS_STORAGE_KEY) {
@@ -2816,6 +2982,7 @@
       resizeCanvas();
       renderSlide(0);
       renderPackages();
+      renderDemos();
       renderDynamicPricing();
       applyAgencySettings();
       startSlideTimer();
